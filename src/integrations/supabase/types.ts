@@ -9,6 +9,27 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      categories: {
+        Row: {
+          created_at: string
+          creator_id: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          creator_id: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       entries: {
         Row: {
           content: string | null
@@ -136,6 +157,7 @@ export type Database = {
           created_at: string
           full_name: string | null
           id: string
+          onboarding_completed: boolean | null
           updated_at: string
         }
         Insert: {
@@ -143,6 +165,7 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id: string
+          onboarding_completed?: boolean | null
           updated_at?: string
         }
         Update: {
@@ -150,6 +173,7 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          onboarding_completed?: boolean | null
           updated_at?: string
         }
         Relationships: []

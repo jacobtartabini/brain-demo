@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Folder, FolderPlus, MoreHorizontal, Edit, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +13,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -72,19 +71,23 @@ export const CategoryList = () => {
   const fetchCustomCategories = async () => {
     if (!user) return;
     
-    const { data, error } = await supabase
-      .from('categories')
-      .select('*')
-      .eq('creator_id', user.id);
+    try {
+      const { data, error } = await supabase
+        .from('categories')
+        .select('*')
+        .eq('creator_id', user.id);
+        
+      if (error) {
+        console.error("Error fetching categories:", error);
+        toast.error("Failed to load custom categories");
+        return;
+      }
       
-    if (error) {
-      console.error("Error fetching categories:", error);
-      toast.error("Failed to load custom categories");
-      return;
-    }
-    
-    if (data) {
-      setCustomCategories(data);
+      if (data) {
+        setCustomCategories(data);
+      }
+    } catch (error) {
+      console.error("Error in fetchCustomCategories:", error);
     }
   };
   
@@ -98,22 +101,26 @@ export const CategoryList = () => {
       return;
     }
     
-    const { data, error } = await supabase
-      .from('categories')
-      .insert([{
-        name: newCategoryName,
-        creator_id: user.id,
-      }])
-      .select();
-      
-    if (error) {
-      toast.error("Failed to create category");
-      console.error("Error creating category:", error);
-    } else if (data) {
-      toast.success("Category created");
-      setCustomCategories([...customCategories, data[0]]);
-      setNewCategoryName("");
-      setIsAddDialogOpen(false);
+    try {
+      const { data, error } = await supabase
+        .from('categories')
+        .insert([{
+          name: newCategoryName,
+          creator_id: user.id,
+        }])
+        .select();
+        
+      if (error) {
+        toast.error("Failed to create category");
+        console.error("Error creating category:", error);
+      } else if (data) {
+        toast.success("Category created");
+        setCustomCategories([...customCategories, data[0]]);
+        setNewCategoryName("");
+        setIsAddDialogOpen(false);
+      }
+    } catch (error) {
+      console.error("Error in handleAddCategory:", error);
     }
   };
   
@@ -123,49 +130,57 @@ export const CategoryList = () => {
       return;
     }
     
-    const { error } = await supabase
-      .from('categories')
-      .update({ name: editCategoryName })
-      .eq('id', editCategoryId)
-      .eq('creator_id', user.id);
-      
-    if (error) {
-      toast.error("Failed to update category");
-      console.error("Error updating category:", error);
-    } else {
-      toast.success("Category updated");
-      setCustomCategories(customCategories.map(cat => 
-        cat.id === editCategoryId ? { ...cat, name: editCategoryName } : cat
-      ));
-      setEditCategoryName("");
-      setEditCategoryId(null);
-      setIsEditDialogOpen(false);
+    try {
+      const { error } = await supabase
+        .from('categories')
+        .update({ name: editCategoryName })
+        .eq('id', editCategoryId)
+        .eq('creator_id', user.id);
+        
+      if (error) {
+        toast.error("Failed to update category");
+        console.error("Error updating category:", error);
+      } else {
+        toast.success("Category updated");
+        setCustomCategories(customCategories.map(cat => 
+          cat.id === editCategoryId ? { ...cat, name: editCategoryName } : cat
+        ));
+        setEditCategoryName("");
+        setEditCategoryId(null);
+        setIsEditDialogOpen(false);
+      }
+    } catch (error) {
+      console.error("Error in handleEditCategory:", error);
     }
   };
   
   const handleDeleteCategory = async () => {
     if (!categoryToDelete || !user) return;
     
-    const { error } = await supabase
-      .from('categories')
-      .delete()
-      .eq('id', categoryToDelete.id)
-      .eq('creator_id', user.id);
-      
-    if (error) {
-      toast.error("Failed to delete category");
-      console.error("Error deleting category:", error);
-    } else {
-      toast.success("Category deleted");
-      setCustomCategories(customCategories.filter(cat => cat.id !== categoryToDelete.id));
-      
-      // If the deleted category was active, navigate to 'all'
-      if (currentCategory === categoryToDelete.id) {
-        navigate('/dashboard?category=all');
+    try {
+      const { error } = await supabase
+        .from('categories')
+        .delete()
+        .eq('id', categoryToDelete.id)
+        .eq('creator_id', user.id);
+        
+      if (error) {
+        toast.error("Failed to delete category");
+        console.error("Error deleting category:", error);
+      } else {
+        toast.success("Category deleted");
+        setCustomCategories(customCategories.filter(cat => cat.id !== categoryToDelete.id));
+        
+        // If the deleted category was active, navigate to 'all'
+        if (currentCategory === categoryToDelete.id) {
+          navigate('/dashboard?category=all');
+        }
+        
+        setCategoryToDelete(null);
+        setIsDeleteDialogOpen(false);
       }
-      
-      setCategoryToDelete(null);
-      setIsDeleteDialogOpen(false);
+    } catch (error) {
+      console.error("Error in handleDeleteCategory:", error);
     }
   };
   

@@ -1,5 +1,7 @@
+
 import { useState, useEffect, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
+import { Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { EntryCard } from "@/components/Entries/EntryCard";
@@ -9,6 +11,10 @@ import { WelcomeSection } from "@/components/Entries/WelcomeSection";
 import { EmptyState } from "@/components/Entries/EmptyState";
 import { NoSearchResults } from "@/components/Entries/NoSearchResults";
 import { EntryList } from "@/components/Entries/EntryList";
+import { Button } from "@/components/ui/button";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"; 
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Database } from "@/integrations/supabase/types";
 
 // Define types
@@ -56,54 +62,58 @@ const Dashboard = () => {
     
     setLoading(true);
     
-    let query = supabase
-      .from("entries")
-      .select("*")
-      .order("updated_at", { ascending: false });
-    
-    // Apply category filter if it's not "all"
-    if (categoryFilter !== "all") {
-      query = query.eq("entry_type", categoryFilter);
-    }
-    
-    const { data, error } = await query;
-
-    if (error) {
-      console.error("Error fetching entries:", error);
-      setLoading(false);
-      return;
-    }
-    
-    const entriesWithEmail = data?.map(entry => {
-      let creatorEmail = "Unknown";
-      if (user.id === entry.creator_id) {
-        creatorEmail = user.email || "Unknown";
+    try {
+      let query = supabase
+        .from("entries")
+        .select("*")
+        .order("updated_at", { ascending: false });
+      
+      // Apply category filter if it's not "all"
+      if (categoryFilter !== "all") {
+        query = query.eq("entry_type", categoryFilter as Database["public"]["Enums"]["entry_type"]);
       }
       
-      return {
-        ...entry,
-        creator_email: creatorEmail,
-      };
-    }) || [];
-    
-    setEntries(entriesWithEmail);
-    
-    // Calculate stats
-    const now = new Date();
-    const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    
-    setStats({
-      total: entriesWithEmail.length,
-      favorites: entriesWithEmail.filter(e => e.is_favorite).length,
-      recentUpdates: entriesWithEmail.filter(e => 
-        new Date(e.updated_at) > oneWeekAgo
-      ).length,
-      lastEditedDate: entriesWithEmail.length > 0 ? 
-        new Date(entriesWithEmail[0].updated_at).toLocaleDateString() : 
-        "No entries yet",
-    });
-    
-    setLoading(false);
+      const { data, error } = await query;
+  
+      if (error) {
+        console.error("Error fetching entries:", error);
+        setLoading(false);
+        return;
+      }
+      
+      const entriesWithEmail = data?.map(entry => {
+        let creatorEmail = "Unknown";
+        if (user.id === entry.creator_id) {
+          creatorEmail = user.email || "Unknown";
+        }
+        
+        return {
+          ...entry,
+          creator_email: creatorEmail,
+        };
+      }) || [];
+      
+      setEntries(entriesWithEmail);
+      
+      // Calculate stats
+      const now = new Date();
+      const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      
+      setStats({
+        total: entriesWithEmail.length,
+        favorites: entriesWithEmail.filter(e => e.is_favorite).length,
+        recentUpdates: entriesWithEmail.filter(e => 
+          new Date(e.updated_at) > oneWeekAgo
+        ).length,
+        lastEditedDate: entriesWithEmail.length > 0 ? 
+          new Date(entriesWithEmail[0].updated_at).toLocaleDateString() : 
+          "No entries yet",
+      });
+    } catch (error) {
+      console.error("Error in fetchEntries:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Filter entries based on search query
@@ -119,12 +129,12 @@ const Dashboard = () => {
 
   // Group entries by categories
   const pinnedEntries = useMemo(() => 
-    filteredEntries.filter(entry => entry.is_pinned),
+    filteredEntries.filter(entry => entry.is_pinned && (!entry.password)),
     [filteredEntries]
   );
   
   const favoriteEntries = useMemo(() => 
-    filteredEntries.filter(entry => entry.is_favorite && !entry.is_pinned),
+    filteredEntries.filter(entry => entry.is_favorite && !entry.is_pinned && (!entry.password)),
     [filteredEntries]
   );
   
@@ -133,7 +143,7 @@ const Dashboard = () => {
     [filteredEntries]
   );
 
-  // Get a random entry for the spotlight
+  // Get a random entry for the spotlight that is not password protected
   const spotlightEntry = useMemo(() => {
     if (entries.length === 0) return null;
     const nonPasswordProtectedEntries = entries.filter(entry => !entry.password);
@@ -151,15 +161,21 @@ const Dashboard = () => {
 
   // Handle the toggle of favorite status for entries
   const toggleFavorite = async (entry: Entry) => {
-    const { error } = await supabase
-      .from("entries")
-      .update({ is_favorite: !entry.is_favorite })
-      .eq("id", entry.id);
-
-    if (!error) {
-      setEntries(entries.map(e => 
-        e.id === entry.id ? { ...e, is_favorite: !e.is_favorite } : e
-      ));
+    try {
+      const { error } = await supabase
+        .from("entries")
+        .update({ is_favorite: !entry.is_favorite })
+        .eq("id", entry.id);
+  
+      if (!error) {
+        setEntries(entries.map(e => 
+          e.id === entry.id ? { ...e, is_favorite: !e.is_favorite } : e
+        ));
+      } else {
+        console.error("Error toggling favorite:", error);
+      }
+    } catch (error) {
+      console.error("Error in toggleFavorite:", error);
     }
   };
 
@@ -167,15 +183,21 @@ const Dashboard = () => {
   const togglePinned = async (entry: Entry) => {
     const isPinned = entry.is_pinned || false;
     
-    const { error } = await supabase
-      .from("entries")
-      .update({ is_pinned: !isPinned })
-      .eq("id", entry.id);
-
-    if (!error) {
-      setEntries(entries.map(e => 
-        e.id === entry.id ? { ...e, is_pinned: !isPinned } : e
-      ));
+    try {
+      const { error } = await supabase
+        .from("entries")
+        .update({ is_pinned: !isPinned })
+        .eq("id", entry.id);
+  
+      if (!error) {
+        setEntries(entries.map(e => 
+          e.id === entry.id ? { ...e, is_pinned: !isPinned } : e
+        ));
+      } else {
+        console.error("Error toggling pinned status:", error);
+      }
+    } catch (error) {
+      console.error("Error in togglePinned:", error);
     }
   };
 
@@ -268,9 +290,16 @@ const Dashboard = () => {
                         </div>
                       </CardHeader>
                       <CardContent className="h-16 overflow-hidden">
-                        <p className="text-sm line-clamp-3">
-                          {stripHtmlTags(entry.content) || "No content"}
-                        </p>
+                        {!entry.password && (
+                          <p className="text-sm line-clamp-3">
+                            {stripHtmlTags(entry.content) || "No content"}
+                          </p>
+                        )}
+                        {entry.password && (
+                          <p className="text-sm italic text-muted-foreground">
+                            Password protected content
+                          </p>
+                        )}
                       </CardContent>
                       <CardFooter className="border-t pt-3">
                         <Button variant="outline" size="sm" asChild className="w-full">

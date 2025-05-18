@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Outlet, useLocation, Link, useNavigate } from "react-router-dom";
-import { Menu, X, Sun, Moon, LogOut, Plus, Folder, FolderPlus, MoreHorizontal, Edit, Trash2 } from "lucide-react";
+import { Menu, X, Sun, Moon, LogOut, Plus } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
@@ -9,24 +9,6 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SearchBar } from "@/components/SearchBar";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
-import { Badge } from "@/components/ui/badge";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { CategoryList } from "@/components/Categories/CategoryList";
 import { FirstTimeOnboarding } from "@/components/Onboarding/FirstTimeOnboarding";
 
@@ -48,17 +30,26 @@ const DashboardLayout = () => {
         
         if (!onboardingCompleted) {
           // If not in local storage, check on profile
-          const { data } = await supabase
-            .from('profiles')
-            .select('onboarding_completed')
-            .eq('id', user.id)
-            .single();
-          
-          if (!data?.onboarding_completed) {
-            setShowOnboarding(true);
-          } else {
-            // Save to local storage for future reference
-            localStorage.setItem(`onboarding-completed-${user.id}`, 'true');
+          try {
+            const { data, error } = await supabase
+              .from('profiles')
+              .select('onboarding_completed')
+              .eq('id', user.id)
+              .single();
+            
+            if (error) {
+              console.error("Error checking onboarding status:", error);
+              return;
+            }
+            
+            if (!data?.onboarding_completed) {
+              setShowOnboarding(true);
+            } else {
+              // Save to local storage for future reference
+              localStorage.setItem(`onboarding-completed-${user.id}`, 'true');
+            }
+          } catch (error) {
+            console.error("Error in checkOnboardingStatus:", error);
           }
         }
       };
@@ -79,10 +70,18 @@ const DashboardLayout = () => {
       localStorage.setItem(`onboarding-completed-${user.id}`, 'true');
       
       // Update the user's profile
-      await supabase
-        .from('profiles')
-        .update({ onboarding_completed: true })
-        .eq('id', user.id);
+      try {
+        const { error } = await supabase
+          .from('profiles')
+          .update({ onboarding_completed: true })
+          .eq('id', user.id);
+          
+        if (error) {
+          console.error("Error updating onboarding status:", error);
+        }
+      } catch (error) {
+        console.error("Error in handleOnboardingComplete:", error);
+      }
     }
   };
 
