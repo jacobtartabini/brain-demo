@@ -43,10 +43,7 @@ const EntryView = () => {
     const fetchEntry = async () => {
       const { data, error } = await supabase
         .from("entries")
-        .select(`
-          *,
-          creator:profiles!entries_creator_id_fkey(id)
-        `)
+        .select("*")
         .eq("id", id)
         .single();
 
@@ -88,7 +85,7 @@ const EntryView = () => {
     fetchEntry();
   }, [id, navigate, user, isAuthenticated]);
 
-  const fetchRelatedEntries = async (entryId: string, entryType: Database["public"]["Enums"]["entry_type"]) => {
+  const fetchRelatedEntries = async (entryId: string, entryType: string) => {
     // Find entries with the same type, excluding the current entry
     const { data, error } = await supabase
       .from("entries")
