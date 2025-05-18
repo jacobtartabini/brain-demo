@@ -43,6 +43,16 @@ const EntryEditor = () => {
   const entryTypes = Constants.public.Enums.entry_type;
 
   useEffect(() => {
+    // Always update creator_id when user changes, especially important for new entries
+    if (user) {
+      setEntry(prev => ({
+        ...prev,
+        creator_id: user.id
+      }));
+    }
+  }, [user]);
+
+  useEffect(() => {
     if (isNewEntry || !user) return;
 
     const fetchEntry = async () => {
@@ -66,9 +76,12 @@ const EntryEditor = () => {
   }, [id, isNewEntry, navigate, user]);
 
   const handleSave = async () => {
-    if (!user) return;
+    if (!user) {
+      toast.error("You must be logged in to save entries");
+      return;
+    }
     
-    if (!entry.title.trim()) {
+    if (!entry.title?.trim()) {
       toast.error("Please enter a title");
       return;
     }
@@ -77,15 +90,27 @@ const EntryEditor = () => {
 
     try {
       if (isNewEntry) {
+        // Ensure creator_id is set properly before insert
+        const entryToInsert: EntryInsert = {
+          ...entry,
+          creator_id: user.id,
+        };
+
         const { data, error } = await supabase
           .from("entries")
-          .insert({ ...entry, creator_id: user.id })
+          .insert(entryToInsert)
           .select();
 
         if (error) throw error;
         
         toast.success("Entry created successfully");
-        navigate(`/dashboard/entry/${data[0].id}`);
+        // Only navigate if we have data returned
+        if (data && data.length > 0) {
+          navigate(`/dashboard/entry/${data[0].id}`);
+        } else {
+          console.error("No entry ID returned after creation");
+          navigate("/dashboard");
+        }
       } else {
         const { error } = await supabase
           .from("entries")

@@ -17,6 +17,7 @@ import SharedEntry from "./pages/SharedEntry";
 import ShareTarget from "./pages/ShareTarget";
 import ProtocolHandler from "./pages/ProtocolHandler";
 import NotFound from "./pages/NotFound";
+import Index from "./pages/Index";
 
 // Layouts
 import DashboardLayout from "./components/layouts/DashboardLayout";
@@ -37,6 +38,7 @@ const App = () => (
           <BrowserRouter>
             <Routes>
               {/* Public routes */}
+              <Route path="/" element={<Index />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/shared/:shareId" element={<SharedEntry />} />
               
@@ -58,9 +60,6 @@ const App = () => (
                 <Route path="entry/:id" element={<EntryView />} />
                 <Route path="edit/:id" element={<EntryEditor />} />
               </Route>
-              
-              {/* Redirect root to dashboard or auth */}
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
               
               {/* 404 Route */}
               <Route path="*" element={<NotFound />} />
