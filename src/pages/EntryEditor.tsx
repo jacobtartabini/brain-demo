@@ -12,8 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/components/ui/sonner";
 import { Save, ArrowLeft, Trash2, Upload } from "lucide-react";
-import { Textarea } from "@/components/ui/textarea";
-import ReactMarkdown from 'react-markdown';
+import { RichTextEditor } from "@/components/RichTextEditor";
 import { Database } from "@/integrations/supabase/types";
 import { Constants } from "@/integrations/supabase/types";
 
@@ -29,7 +28,6 @@ const EntryEditor = () => {
   
   const [loading, setLoading] = useState(!isNewEntry);
   const [saving, setSaving] = useState(false);
-  const [previewMode, setPreviewMode] = useState(false);
   const [entry, setEntry] = useState<EntryInsert>({
     title: "",
     content: "",
@@ -201,17 +199,17 @@ const EntryEditor = () => {
       const fileUrl = supabase.storage.from("entry_attachments").getPublicUrl(filePath).data.publicUrl;
       const fileExtension = file.name.split('.').pop()?.toLowerCase();
       
-      let markdownInsert = '';
+      let contentUpdate = '';
       
       if (fileExtension && ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(fileExtension)) {
-        markdownInsert = `\n![${file.name}](${fileUrl})\n`;
+        contentUpdate = `<img src="${fileUrl}" alt="${file.name}" />`;
       } else {
-        markdownInsert = `\n[${file.name}](${fileUrl})\n`;
+        contentUpdate = `<a href="${fileUrl}">${file.name}</a>`;
       }
       
       setEntry(prev => ({
         ...prev,
-        content: (prev.content || '') + markdownInsert
+        content: (prev.content || '') + contentUpdate
       }));
       
     } catch (error: any) {
@@ -302,27 +300,12 @@ const EntryEditor = () => {
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-2">
-            <Label htmlFor="content">Content</Label>
-            <Button variant="outline" size="sm" onClick={() => setPreviewMode(!previewMode)}>
-              {previewMode ? "Edit Mode" : "Preview Mode"}
-            </Button>
-          </div>
-          
+          <Label htmlFor="content">Content</Label>
           <div className="mt-1">
-            {previewMode ? (
-              <Card className="p-4 min-h-[400px] overflow-auto prose dark:prose-invert max-w-none">
-                <ReactMarkdown>{entry.content || ''}</ReactMarkdown>
-              </Card>
-            ) : (
-              <Textarea
-                id="content"
-                value={entry.content || ""}
-                onChange={(e) => setEntry({ ...entry, content: e.target.value })}
-                placeholder="Write your content in Markdown..."
-                className="min-h-[400px] font-mono"
-              />
-            )}
+            <RichTextEditor
+              content={entry.content || ''}
+              onChange={(newContent) => setEntry({ ...entry, content: newContent })}
+            />
           </div>
         </div>
 

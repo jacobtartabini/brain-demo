@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
 import { ArrowLeft, Edit, Share2, Star, StarOff } from "lucide-react";
-import ReactMarkdown from "react-markdown";
 import { Database } from "@/integrations/supabase/types";
 
 type Entry = Database["public"]["Tables"]["entries"]["Row"];
@@ -142,11 +141,10 @@ const EntryView = () => {
         {entry.password ? ' · Password Protected' : ''}
       </div>
 
-      <div className="prose dark:prose-invert max-w-none">
-        <ReactMarkdown>
-          {entry.content || "*No content*"}
-        </ReactMarkdown>
-      </div>
+      <div 
+        className="prose dark:prose-invert max-w-none"
+        dangerouslySetInnerHTML={{ __html: entry.content || "<p><em>No content</em></p>" }}
+      />
     </div>
   );
 };

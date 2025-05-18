@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -97,5 +98,85 @@
 
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "ss02", "cv01", "cv02", "cv03";
   }
+
+  .prose img {
+    @apply rounded-md my-4 mx-auto;
+    max-height: 500px;
+    object-fit: contain;
+  }
+}
+
+/* TipTap editor styles */
+.ProseMirror:focus {
+  outline: none;
+}
+
+.ProseMirror p {
+  margin: 1em 0;
+}
+
+.ProseMirror h1 {
+  font-size: 2em;
+  font-weight: bold;
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+}
+
+.ProseMirror h2 {
+  font-size: 1.5em;
+  font-weight: bold;
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+}
+
+.ProseMirror ul,
+.ProseMirror ol {
+  padding-left: 1.5em;
+  margin: 1em 0;
+}
+
+.ProseMirror ul li {
+  list-style-type: disc;
+  margin-bottom: 0.5em;
+}
+
+.ProseMirror ol li {
+  list-style-type: decimal;
+  margin-bottom: 0.5em;
+}
+
+.ProseMirror blockquote {
+  border-left: 3px solid currentColor;
+  padding-left: 1em;
+  margin-left: 0;
+  margin-right: 0;
+  opacity: 0.8;
+}
+
+.ProseMirror pre {
+  background-color: rgba(0, 0, 0, 0.05);
+  border-radius: 0.3em;
+  padding: 0.75em 1em;
+  overflow-x: auto;
+}
+
+.ProseMirror code {
+  font-family: monospace;
+  background-color: rgba(0, 0, 0, 0.05);
+  padding: 0.2em 0.4em;
+  border-radius: 0.3em;
+}
+
+.ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1em auto;
+}
+
+.ProseMirror a {
+  color: var(--primary);
+  text-decoration: underline;
 }

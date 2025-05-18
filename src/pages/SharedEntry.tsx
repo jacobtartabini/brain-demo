@@ -8,7 +8,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { toast } from "@/components/ui/sonner";
 import { ArrowLeft, Lock } from "lucide-react";
-import ReactMarkdown from "react-markdown";
 import { Database } from "@/integrations/supabase/types";
 
 type Entry = Database["public"]["Tables"]["entries"]["Row"];
@@ -152,11 +151,10 @@ const SharedEntry = () => {
         {entry.entry_type}
       </div>
 
-      <div className="prose dark:prose-invert max-w-none">
-        <ReactMarkdown>
-          {entry.content || "*No content*"}
-        </ReactMarkdown>
-      </div>
+      <div 
+        className="prose dark:prose-invert max-w-none"
+        dangerouslySetInnerHTML={{ __html: entry.content || "<p><em>No content</em></p>" }}
+      />
       
       <div className="mt-8 pt-4 border-t">
         <p className="text-sm text-muted-foreground mb-2">
