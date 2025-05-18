@@ -98,6 +98,11 @@ const EntryEditor = () => {
       return;
     }
 
+    if (!entry.entry_type) {
+      toast.error("Please select a category");
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -290,13 +295,14 @@ const EntryEditor = () => {
         </div>
 
         <div>
-          <Label htmlFor="type">Type</Label>
+          <Label htmlFor="type">Category</Label>
           <Select
             value={entry.entry_type}
             onValueChange={(value) => setEntry({ ...entry, entry_type: value as EntryType })}
+            required
           >
             <SelectTrigger className="max-w-xs mt-1">
-              <SelectValue placeholder="Select type" />
+              <SelectValue placeholder="Select category" />
             </SelectTrigger>
             <SelectContent>
               {entryTypes.map((type) => (
