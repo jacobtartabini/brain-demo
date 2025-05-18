@@ -53,12 +53,7 @@ const Index = () => {
   const [animatedText, setAnimatedText] = useState("notes");
   const { user, loading } = useAuth();
   
-  // Auto-redirect if user is logged in
-  if (!loading && user) {
-    return <Navigate to="/dashboard" replace />;
-  }
-  
-  // Text animation for the headline
+  // Text animation for the headline - ensure this hook is always called
   useEffect(() => {
     const texts = ["notes", "ideas", "knowledge", "thoughts", "insights"];
     let currentIndex = 0;
@@ -70,6 +65,11 @@ const Index = () => {
     
     return () => clearInterval(intervalId);
   }, []);
+  
+  // Auto-redirect if user is logged in - moved AFTER all hooks are called
+  if (!loading && user) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-muted">
