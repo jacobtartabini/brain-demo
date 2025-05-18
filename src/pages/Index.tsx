@@ -148,7 +148,7 @@ const Index = () => {
 
       <footer className="py-8 text-center text-sm text-muted-foreground">
         <p>Jacob Tartabini's Brain – A personal hub of knowledge</p>
-        <p className="mt-2">© {new Date().getFullYear()} Brain. All rights reserved.</p>
+        <p className="mt-2">© {new Date().getFullYear()} Jacob Tartabini. All rights reserved.</p>
       </footer>
     </div>
   );
