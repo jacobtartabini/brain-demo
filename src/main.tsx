@@ -1,8 +1,9 @@
+
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
-import { ServiceWorkerManager } from "./ServiceWorkerManager";
+import { ServiceWorkerManager } from "./components/ServiceWorkerManager";
 import { ThemeProvider } from "next-themes";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
