@@ -38,10 +38,7 @@ const Dashboard = () => {
       // Get entries with creator profile information
       const { data, error } = await supabase
         .from("entries")
-        .select(`
-          *,
-          creator:profiles!entries_creator_id_fkey(id, email)
-        `)
+        .select("*")
         .order("updated_at", { ascending: false });
 
       if (error) {
@@ -50,11 +47,10 @@ const Dashboard = () => {
       } else {
         // Transform data to include email from profiles
         const entriesWithEmail = data?.map(entry => {
-          // Access email from auth.users through profiles if available
+          // Set creator email if the user is the creator
           let creatorEmail = "Unknown";
-          if (entry.creator && entry.creator.id) {
-            // Get email from the auth system if possible
-            creatorEmail = user.id === entry.creator.id ? user.email || "Unknown" : "Unknown";
+          if (user.id === entry.creator_id) {
+            creatorEmail = user.email || "Unknown";
           }
           
           return {
