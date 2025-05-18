@@ -1,13 +1,13 @@
 
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
-import { Menu, X, Sun, Moon, LogOut, Search, Plus } from "lucide-react";
+import { Menu, X, Sun, Moon, LogOut, Plus } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useTheme } from "next-themes";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { SearchBar } from "@/components/SearchBar";
 
 const DashboardLayout = () => {
   const { signOut, user } = useAuth();
@@ -28,14 +28,8 @@ const DashboardLayout = () => {
           </Button>
         </div>
 
-        <div className="flex mb-4">
-          <div className="relative w-full">
-            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search entries..."
-              className="w-full pl-8"
-            />
-          </div>
+        <div className="mb-4">
+          <SearchBar />
         </div>
 
         <div className="space-y-1">
