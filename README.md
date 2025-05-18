@@ -1,3 +1,4 @@
+
 # Welcome to your Lovable project
 
 ## Project info
@@ -59,6 +60,7 @@ This project is built with:
 - React
 - shadcn-ui
 - Tailwind CSS
+- Supabase
 
 ## How can I deploy this project?
 
@@ -71,3 +73,13 @@ Yes, you can!
 To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
 Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+
+## New Lovable Features
+
+This template has been updated to support the latest Lovable features:
+
+- Component tagging for improved AI understanding
+- Better debugging capabilities
+- Enhanced PWA support
+- Improved responsive design
+- Better state management patterns
