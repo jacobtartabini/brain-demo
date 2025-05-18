@@ -21,7 +21,7 @@ const Auth = () => {
     <div className="h-screen flex flex-col items-center justify-center p-4 bg-gray-50 dark:bg-gray-900">
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold">Brain</h1>
+          <h1 className="text-3xl font-bold">Brain 🧠</h1>
           <p className="text-muted-foreground">Your personal knowledge base</p>
         </div>
 
