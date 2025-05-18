@@ -12,7 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/components/ui/sonner";
 import { Save, ArrowLeft, Trash2, Upload } from "lucide-react";
-import MDEditor from '@uiw/react-md-editor';
+import { Textarea } from "@/components/ui/textarea";
+import ReactMarkdown from 'react-markdown';
 import { Database } from "@/integrations/supabase/types";
 import { Constants } from "@/integrations/supabase/types";
 
@@ -28,6 +29,7 @@ const EntryEditor = () => {
   
   const [loading, setLoading] = useState(!isNewEntry);
   const [saving, setSaving] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
   const [entry, setEntry] = useState<EntryInsert>({
     title: "",
     content: "",
@@ -269,14 +271,27 @@ const EntryEditor = () => {
         </div>
 
         <div>
-          <Label htmlFor="content">Content</Label>
+          <div className="flex items-center justify-between mb-2">
+            <Label htmlFor="content">Content</Label>
+            <Button variant="outline" size="sm" onClick={() => setPreviewMode(!previewMode)}>
+              {previewMode ? "Edit Mode" : "Preview Mode"}
+            </Button>
+          </div>
+          
           <div className="mt-1">
-            <MDEditor
-              value={entry.content || ""}
-              onChange={(value) => setEntry({ ...entry, content: value || "" })}
-              height={400}
-              preview="edit"
-            />
+            {previewMode ? (
+              <Card className="p-4 min-h-[400px] overflow-auto prose dark:prose-invert max-w-none">
+                <ReactMarkdown>{entry.content || ''}</ReactMarkdown>
+              </Card>
+            ) : (
+              <Textarea
+                id="content"
+                value={entry.content || ""}
+                onChange={(e) => setEntry({ ...entry, content: e.target.value })}
+                placeholder="Write your content in Markdown..."
+                className="min-h-[400px] font-mono"
+              />
+            )}
           </div>
         </div>
 
