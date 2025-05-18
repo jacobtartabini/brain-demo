@@ -1,8 +1,9 @@
 
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAuth } from "@/contexts/AuthContext";
 
 // Define testimonial data
 const testimonials = [
@@ -49,6 +50,12 @@ const features = [
 
 const Index = () => {
   const [animatedText, setAnimatedText] = useState("notes");
+  const { user, loading } = useAuth();
+  
+  // Auto-redirect if user is logged in
+  if (!loading && user) {
+    return <Navigate to="/dashboard" replace />;
+  }
   
   // Text animation for the headline
   useEffect(() => {
@@ -87,7 +94,7 @@ const Index = () => {
               <Link to="/auth">Get Started</Link>
             </Button>
             <Button variant="outline" size="lg" asChild className="text-md">
-              <Link to="/dashboard">Go to Dashboard</Link>
+              <Link to="/auth">Sign In</Link>
             </Button>
           </div>
         </div>

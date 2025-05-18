@@ -1,123 +1,191 @@
 
 import React from "react";
 import { Link } from "react-router-dom";
-import { Star, StarOff, Share2, Pin, PinOff } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Database } from "@/integrations/supabase/types";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Star, Pin, MoreVertical, Share, Lock } from "lucide-react";
+import { toast } from "@/components/ui/sonner";
 
-type Entry = Database["public"]["Tables"]["entries"]["Row"] & {
+type Entry = {
+  id: string;
+  title: string;
+  content: string | null;
+  entry_type: string;
+  creator_id: string;
   creator_email?: string;
-  last_editor_email?: string;
+  is_favorite: boolean;
+  is_pinned?: boolean;
+  password?: string | null;
+  share_id: string;
+  updated_at: string;
 };
 
 type EntryCardProps = {
   entry: Entry;
+  currentUserId?: string;
   toggleFavorite: (entry: Entry) => void;
   togglePinned: (entry: Entry) => void;
   copyShareLink: (entry: Entry) => void;
   stripHtmlTags: (html: string | null) => string;
-  currentUserId: string | undefined;
 };
 
-export const EntryCard = ({ 
-  entry, 
-  toggleFavorite, 
+export const EntryCard: React.FC<EntryCardProps> = ({
+  entry,
+  currentUserId,
+  toggleFavorite,
   togglePinned,
-  copyShareLink, 
-  stripHtmlTags,
-  currentUserId
-}: EntryCardProps) => {
-  const isPinned = entry.is_pinned || false;
-  const isCreator = currentUserId === entry.creator_id;
+  copyShareLink,
+  stripHtmlTags
+}) => {
+  const isOwner = currentUserId === entry.creator_id;
+  const entryDate = new Date(entry.updated_at).toLocaleDateString();
   
-  // If password protected, don't show content preview
-  const hasPassword = !!entry.password;
-  
+  // Check if native sharing is available
+  const canShare = !!navigator.share;
+
+  // Handle share functionality
+  const handleShare = async () => {
+    const shareUrl = `${window.location.origin}/shared/${entry.share_id}`;
+    
+    // Try using the native share API if available
+    if (canShare) {
+      try {
+        await navigator.share({
+          title: entry.title,
+          text: `Check out my note: ${entry.title}`,
+          url: shareUrl,
+        });
+      } catch (err) {
+        // Fallback to copy to clipboard if sharing is cancelled or fails
+        navigator.clipboard.writeText(shareUrl);
+        toast.success("Share link copied to clipboard");
+      }
+    } else {
+      // Fallback for browsers that don't support the share API
+      navigator.clipboard.writeText(shareUrl);
+      toast.success("Share link copied to clipboard");
+    }
+  };
+
   return (
-    <Card key={entry.id} className={`flex flex-col ${isPinned ? 'border-primary/50' : ''}`}>
+    <Card>
       <CardHeader className="pb-3">
         <div className="flex justify-between items-start">
           <Link to={`/dashboard/entry/${entry.id}`}>
-            <CardTitle className="text-lg hover:text-blue-600 hover:underline transition-colors line-clamp-2">
+            <CardTitle className="text-lg hover:text-blue-600 hover:underline transition-colors line-clamp-1">
+              {entry.password && <Lock className="inline h-4 w-4 mr-1" />}
               {entry.title}
-              {hasPassword && <span className="ml-2">🔒</span>}
             </CardTitle>
           </Link>
-          <div className="flex">
-            {isCreator && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => togglePinned(entry)}
-                className="h-8 w-8"
-              >
-                {isPinned ? (
-                  <PinOff className="h-4 w-4" />
-                ) : (
-                  <Pin className="h-4 w-4" />
+          
+          <div className="flex items-center gap-1">
+            {isOwner && (
+              <>
+                {entry.is_favorite && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => toggleFavorite(entry)}
+                  >
+                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                    <span className="sr-only">Remove from favorites</span>
+                  </Button>
                 )}
-              </Button>
+                
+                {entry.is_pinned && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => togglePinned(entry)}
+                  >
+                    <Pin className="h-4 w-4" />
+                    <span className="sr-only">Unpin from dashboard</span>
+                  </Button>
+                )}
+                
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <MoreVertical className="h-4 w-4" />
+                      <span className="sr-only">More options</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => toggleFavorite(entry)}>
+                      {entry.is_favorite ? "Remove from favorites" : "Add to favorites"}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => togglePinned(entry)}>
+                      {entry.is_pinned ? "Unpin from dashboard" : "Pin to dashboard"}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to={`/dashboard/edit/${entry.id}`}>Edit entry</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleShare}>
+                      Share entry
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
             )}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => toggleFavorite(entry)}
-              className="h-8 w-8"
-            >
-              {entry.is_favorite ? (
-                <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-              ) : (
-                <StarOff className="h-4 w-4" />
-              )}
-            </Button>
           </div>
         </div>
+        
         <div className="flex flex-wrap gap-1 my-1">
           <Badge variant="outline" className="text-xs">
             {entry.entry_type}
           </Badge>
         </div>
-        <div className="text-xs text-muted-foreground flex flex-wrap justify-between">
-          <span>
-            {new Date(entry.updated_at).toLocaleDateString()}
-          </span>
-          {entry.creator_email && (
-            <span className="text-xs">
-              by {entry.creator_email.split('@')[0]}
-            </span>
+        
+        <div className="text-xs text-muted-foreground">
+          {entryDate}
+          {entry.creator_email && entry.creator_email !== currentUserId && (
+            <> · {entry.creator_email}</>
           )}
         </div>
       </CardHeader>
-      <CardContent className="flex-grow">
-        {!hasPassword && (
+
+      <CardContent>
+        {!entry.password && (
           <p className="text-sm line-clamp-3">
             {stripHtmlTags(entry.content) || "No content"}
           </p>
         )}
-        {hasPassword && (
+        {entry.password && (
           <p className="text-sm italic text-muted-foreground">
-            This entry is password protected
+            Password protected content
           </p>
         )}
       </CardContent>
-      <CardFooter className="border-t pt-3">
-        <div className="flex justify-between w-full">
-          <Link to={`/dashboard/entry/${entry.id}`}>
-            <Button variant="outline" size="sm">
-              {isCreator ? "View/Edit" : "View"}
-            </Button>
-          </Link>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => copyShareLink(entry)}
-            className="h-8 w-8"
+
+      <CardFooter className="border-t pt-3 flex justify-between">
+        <Button variant="outline" size="sm" asChild className="flex-1 mr-2">
+          <Link to={`/dashboard/entry/${entry.id}`}>View</Link>
+        </Button>
+
+        {isOwner && (
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="flex-1 flex items-center justify-center mr-2" 
+            asChild
           >
-            <Share2 className="h-4 w-4" />
+            <Link to={`/dashboard/edit/${entry.id}`}>Edit</Link>
           </Button>
-        </div>
+        )}
+        
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex items-center justify-center"
+          onClick={handleShare}
+        >
+          <Share className="h-4 w-4" />
+          <span className="sr-only">Share</span>
+        </Button>
       </CardFooter>
     </Card>
   );

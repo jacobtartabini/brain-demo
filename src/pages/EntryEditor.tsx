@@ -1,5 +1,6 @@
+
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ const EntryEditor = () => {
   const isNewEntry = !id || id === "new-entry";
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   
   const [loading, setLoading] = useState(!isNewEntry);
   const [saving, setSaving] = useState(false);
@@ -121,13 +123,9 @@ const EntryEditor = () => {
         if (error) throw error;
         
         toast.success("Entry created successfully");
-        // Only navigate if we have data returned
-        if (data && data.length > 0) {
-          navigate(`/dashboard/entry/${data[0].id}`);
-        } else {
-          console.error("No entry ID returned after creation");
-          navigate("/dashboard");
-        }
+        
+        // Navigate back to the previous page after save
+        navigate("/dashboard");
       } else {
         const { error } = await supabase
           .from("entries")
@@ -146,6 +144,13 @@ const EntryEditor = () => {
         if (error) throw error;
         
         toast.success("Entry saved successfully");
+        
+        // Navigate back to the previous page after save
+        if (location.state && location.state.from) {
+          navigate(location.state.from);
+        } else {
+          navigate("/dashboard");
+        }
       }
     } catch (error: any) {
       toast.error("Error saving entry");
@@ -261,7 +266,7 @@ const EntryEditor = () => {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center">
-          <Button variant="ghost" onClick={() => navigate("/dashboard")} className="mr-2">
+          <Button variant="ghost" onClick={() => navigate(-1)} className="mr-2">
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <h1 className="text-2xl font-bold">
