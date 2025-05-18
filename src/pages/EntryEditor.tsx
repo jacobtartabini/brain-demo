@@ -11,10 +11,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/components/ui/sonner";
-import { Save, ArrowLeft, Trash2, Upload } from "lucide-react";
+import { Save, ArrowLeft, Trash2, Upload, Pin, Star, Lock } from "lucide-react";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { Database } from "@/integrations/supabase/types";
 import { Constants } from "@/integrations/supabase/types";
+import { Badge } from "@/components/ui/badge";
 
 type EntryType = Database["public"]["Enums"]["entry_type"];
 type Entry = Database["public"]["Tables"]["entries"]["Row"];
@@ -35,6 +36,7 @@ const EntryEditor = () => {
     entry_type: "General Note",
     is_public: false,
     is_favorite: false,
+    is_pinned: false,
   });
 
   // Available entry types from the Supabase constants
@@ -69,6 +71,13 @@ const EntryEditor = () => {
       if (error) {
         toast.error("Failed to load entry");
         navigate("/dashboard");
+        return;
+      }
+
+      // Check if user is the creator of this entry
+      if (data.creator_id !== user.id) {
+        toast.error("You can only edit entries you've created");
+        navigate(`/dashboard/entry/${id}`);
         return;
       }
 
@@ -124,6 +133,7 @@ const EntryEditor = () => {
             entry_type: entry.entry_type,
             is_public: entry.is_public,
             is_favorite: entry.is_favorite,
+            is_pinned: entry.is_pinned,
             password: entry.password,
             updated_at: new Date().toISOString(),
           })
@@ -297,6 +307,9 @@ const EntryEditor = () => {
               ))}
             </SelectContent>
           </Select>
+          <div className="mt-2">
+            <Badge variant="outline">{entry.entry_type}</Badge>
+          </div>
         </div>
 
         <div>
@@ -330,43 +343,81 @@ const EntryEditor = () => {
           </div>
         </div>
 
-        <div className="flex space-x-8 mt-4">
-          <div className="flex items-center space-x-2">
-            <Checkbox 
-              id="public" 
-              checked={entry.is_public || false}
-              onCheckedChange={(checked) => 
-                setEntry({ ...entry, is_public: checked === true })
-              }
-            />
-            <Label htmlFor="public">Make Public</Label>
-          </div>
-          
-          <div className="flex items-center space-x-2">
-            <Checkbox 
-              id="favorite" 
-              checked={entry.is_favorite || false}
-              onCheckedChange={(checked) => 
-                setEntry({ ...entry, is_favorite: checked === true })
-              }
-            />
-            <Label htmlFor="favorite">Add to Favorites</Label>
-          </div>
-        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+          <Card>
+            <CardContent className="pt-6">
+              <h3 className="text-lg font-medium mb-4">Entry Status</h3>
+              <div className="space-y-4">
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="public" 
+                    checked={entry.is_public || false}
+                    onCheckedChange={(checked) => 
+                      setEntry({ ...entry, is_public: checked === true })
+                    }
+                  />
+                  <Label htmlFor="public" className="flex items-center">
+                    Make Public
+                  </Label>
+                </div>
+                
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="favorite" 
+                    checked={entry.is_favorite || false}
+                    onCheckedChange={(checked) => 
+                      setEntry({ ...entry, is_favorite: checked === true })
+                    }
+                  />
+                  <Label htmlFor="favorite" className="flex items-center">
+                    <Star className="h-4 w-4 mr-2" />
+                    Add to Favorites
+                  </Label>
+                </div>
 
-        <div>
-          <Label htmlFor="password">Password Protection (Optional)</Label>
-          <Input
-            id="password"
-            type="password"
-            value={entry.password || ""}
-            onChange={(e) => setEntry({ ...entry, password: e.target.value })}
-            placeholder="Leave blank for no password"
-            className="max-w-xs mt-1"
-          />
-          <p className="text-sm text-muted-foreground mt-1">
-            Add a password to protect this entry when shared
-          </p>
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="pinned" 
+                    checked={entry.is_pinned || false}
+                    onCheckedChange={(checked) => 
+                      setEntry({ ...entry, is_pinned: checked === true })
+                    }
+                  />
+                  <Label htmlFor="pinned" className="flex items-center">
+                    <Pin className="h-4 w-4 mr-2" />
+                    Pin to Dashboard
+                  </Label>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="pt-6">
+              <h3 className="flex items-center text-lg font-medium mb-4">
+                <Lock className="h-4 w-4 mr-2" />
+                Password Protection
+              </h3>
+              <div className="space-y-4">
+                <Label htmlFor="password">Password (Optional)</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={entry.password || ""}
+                  onChange={(e) => setEntry({ ...entry, password: e.target.value })}
+                  placeholder="Leave blank for no password"
+                  className="max-w-full"
+                />
+                <p className="text-sm text-muted-foreground">
+                  Add a password to protect this entry when shared. When protected:
+                </p>
+                <ul className="text-sm list-disc list-inside text-muted-foreground">
+                  <li>Content preview will be hidden on dashboard</li>
+                  <li>Password entry will be required to view content</li>
+                </ul>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

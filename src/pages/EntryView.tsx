@@ -6,10 +6,23 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
-import { ArrowLeft, Edit, Share2, Star, StarOff } from "lucide-react";
+import { ArrowLeft, Edit, Share2, Star, StarOff, Pin, PinOff, Lock } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog } from "@/components/ui/dialog";
 
-type Entry = Database["public"]["Tables"]["entries"]["Row"];
+type Entry = Database["public"]["Tables"]["entries"]["Row"] & {
+  creator_email?: string;
+};
+
+type RelatedEntry = {
+  id: string;
+  title: string;
+  entry_type: string;
+};
 
 const EntryView = () => {
   const { id } = useParams<{ id: string }>();
@@ -18,6 +31,11 @@ const EntryView = () => {
   
   const [loading, setLoading] = useState(true);
   const [entry, setEntry] = useState<Entry | null>(null);
+  const [relatedEntries, setRelatedEntries] = useState<RelatedEntry[]>([]);
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isCreator, setIsCreator] = useState(false);
 
   useEffect(() => {
     if (!id || !user) return;
@@ -25,7 +43,10 @@ const EntryView = () => {
     const fetchEntry = async () => {
       const { data, error } = await supabase
         .from("entries")
-        .select("*")
+        .select(`
+          *,
+          creator:creator_id(email)
+        `)
         .eq("id", id)
         .single();
 
@@ -35,12 +56,58 @@ const EntryView = () => {
         return;
       }
 
-      setEntry(data);
+      const entryWithEmail = {
+        ...data,
+        creator_email: data.creator?.email || "Unknown",
+      };
+
+      setEntry(entryWithEmail);
+      setIsCreator(user.id === data.creator_id);
+
+      // If the entry has a password and the user is not the creator,
+      // show the password dialog
+      if (data.password && !isAuthenticated && user.id !== data.creator_id) {
+        setPasswordDialogOpen(true);
+      } else {
+        setIsAuthenticated(true);
+        // Fetch related entries
+        fetchRelatedEntries(data.id, data.entry_type);
+      }
+
       setLoading(false);
     };
 
     fetchEntry();
-  }, [id, navigate, user]);
+  }, [id, navigate, user, isAuthenticated]);
+
+  const fetchRelatedEntries = async (entryId: string, entryType: string) => {
+    // Find entries with the same type, excluding the current entry
+    const { data, error } = await supabase
+      .from("entries")
+      .select("id, title, entry_type")
+      .eq("entry_type", entryType)
+      .neq("id", entryId)
+      .limit(3);
+
+    if (error) {
+      console.error("Error fetching related entries:", error);
+      return;
+    }
+
+    setRelatedEntries(data || []);
+  };
+
+  const verifyPassword = () => {
+    if (!entry) return;
+    
+    if (passwordInput === entry.password) {
+      setIsAuthenticated(true);
+      setPasswordDialogOpen(false);
+      fetchRelatedEntries(entry.id, entry.entry_type);
+    } else {
+      toast.error("Incorrect password");
+    }
+  };
 
   const toggleFavorite = async () => {
     if (!entry) return;
@@ -62,6 +129,30 @@ const EntryView = () => {
     } catch (error: any) {
       toast.error("Failed to update favorite status");
       console.error("Error updating favorite:", error);
+    }
+  };
+
+  const togglePinned = async () => {
+    if (!entry) return;
+    const isPinned = entry.is_pinned || false;
+    
+    try {
+      const { error } = await supabase
+        .from("entries")
+        .update({ is_pinned: !isPinned })
+        .eq("id", entry.id);
+
+      if (error) throw error;
+      
+      setEntry({ ...entry, is_pinned: !isPinned });
+      
+      toast.success(isPinned ? 
+        "Entry unpinned" : 
+        "Entry pinned to dashboard"
+      );
+    } catch (error: any) {
+      toast.error("Failed to update pinned status");
+      console.error("Error updating pinned status:", error);
     }
   };
 
@@ -108,14 +199,55 @@ const EntryView = () => {
 
   return (
     <div>
+      {/* Password dialog */}
+      <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center">
+              <Lock className="h-4 w-4 mr-2" />
+              Password Protected Entry
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <p className="text-sm text-muted-foreground">
+              This entry is password protected. Please enter the password to view it.
+            </p>
+            <Input
+              type="password"
+              placeholder="Password"
+              value={passwordInput}
+              onChange={(e) => setPasswordInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && verifyPassword()}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => navigate("/dashboard")}>
+              Cancel
+            </Button>
+            <Button onClick={verifyPassword}>Submit</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Entry content */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center">
           <Button variant="ghost" onClick={() => navigate("/dashboard")} className="mr-2">
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <h1 className="text-2xl font-bold">{entry.title}</h1>
+          {entry.password && <Lock className="h-4 w-4 ml-2 text-muted-foreground" />}
         </div>
         <div className="flex gap-2">
+          {isCreator && (
+            <Button variant="outline" size="icon" onClick={togglePinned}>
+              {entry.is_pinned ? (
+                <PinOff className="h-4 w-4" />
+              ) : (
+                <Pin className="h-4 w-4" />
+              )}
+            </Button>
+          )}
           <Button variant="outline" size="icon" onClick={toggleFavorite}>
             {entry.is_favorite ? (
               <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
@@ -126,25 +258,82 @@ const EntryView = () => {
           <Button variant="outline" size="icon" onClick={copyShareLink}>
             <Share2 className="h-4 w-4" />
           </Button>
-          <Button onClick={() => navigate(`/dashboard/edit/${entry.id}`)}>
-            <Edit className="h-4 w-4 mr-2" />
-            Edit
-          </Button>
+          {isCreator && (
+            <Button onClick={() => navigate(`/dashboard/edit/${entry.id}`)}>
+              <Edit className="h-4 w-4 mr-2" />
+              Edit
+            </Button>
+          )}
         </div>
       </div>
 
-      <div className="text-sm text-muted-foreground mb-8">
-        {new Date(entry.updated_at).toLocaleDateString()}
-        {' · '}
-        {entry.entry_type}
-        {entry.is_public ? ' · Public' : ' · Private'}
-        {entry.password ? ' · Password Protected' : ''}
+      <div className="flex items-center gap-2 mb-8">
+        <Badge variant="outline">{entry.entry_type}</Badge>
+        {entry.is_public ? (
+          <Badge variant="secondary">Public</Badge>
+        ) : (
+          <Badge variant="outline">Private</Badge>
+        )}
+        {entry.password && <Badge variant="outline">Password Protected</Badge>}
       </div>
 
-      <div 
-        className="prose dark:prose-invert max-w-none"
-        dangerouslySetInnerHTML={{ __html: entry.content || "<p><em>No content</em></p>" }}
-      />
+      <div className="text-sm text-muted-foreground mb-8 flex flex-wrap gap-x-4 gap-y-1">
+        <div>
+          Created by {entry.creator_email?.split('@')[0] || "Unknown"}
+        </div>
+        <div>
+          Last updated: {new Date(entry.updated_at).toLocaleDateString()}
+          {' • '}
+          {new Date(entry.updated_at).toLocaleTimeString()}
+        </div>
+      </div>
+
+      {isAuthenticated ? (
+        <>
+          <div 
+            className="prose dark:prose-invert max-w-none mb-10"
+            dangerouslySetInnerHTML={{ __html: entry.content || "<p><em>No content</em></p>" }}
+          />
+
+          {/* Related Entries Section */}
+          {relatedEntries.length > 0 && (
+            <div className="mt-16">
+              <h2 className="text-xl font-semibold mb-4">Related Entries</h2>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {relatedEntries.map((related) => (
+                  <Card key={related.id} className="hover:bg-accent/50 transition-colors">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-base">
+                        <Button 
+                          variant="link" 
+                          className="p-0 h-auto font-semibold"
+                          onClick={() => navigate(`/dashboard/entry/${related.id}`)}
+                        >
+                          {related.title}
+                        </Button>
+                      </CardTitle>
+                      <Badge variant="outline" className="mt-1 w-fit">
+                        {related.entry_type}
+                      </Badge>
+                    </CardHeader>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="text-center p-8 border rounded-lg">
+          <Lock className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+          <h3 className="text-lg font-medium mb-2">Password Protected Content</h3>
+          <p className="text-muted-foreground mb-4">
+            This entry is protected. Enter the password to view its contents.
+          </p>
+          <Button onClick={() => setPasswordDialogOpen(true)}>
+            Enter Password
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
