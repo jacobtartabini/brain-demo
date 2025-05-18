@@ -53,11 +53,13 @@ export const RichTextEditor = ({ content, onChange, className }: RichTextEditorP
     }
 
     if (url === '') {
-      editor.chain().focus().extendMarkRange('link').unsetLink().run();
+      // Fix: Using unsetMark instead of unsetLink
+      editor.chain().focus().extendMarkRange('link').unsetMark('link').run();
       return;
     }
 
-    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+    // Fix: Using setMark instead of setLink
+    editor.chain().focus().extendMarkRange('link').setMark('link', { href: url }).run();
   };
 
   return (
