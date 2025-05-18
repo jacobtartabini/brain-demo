@@ -23,7 +23,7 @@ type EntryInsert = Database["public"]["Tables"]["entries"]["Insert"];
 
 const EntryEditor = () => {
   const { id } = useParams<{ id: string }>();
-  const isNewEntry = id === "new-entry";
+  const isNewEntry = !id || id === "new-entry";
   const { user } = useAuth();
   const navigate = useNavigate();
   
@@ -53,7 +53,13 @@ const EntryEditor = () => {
   }, [user]);
 
   useEffect(() => {
-    if (isNewEntry || !user) return;
+    if (isNewEntry) {
+      // For new entries, just ensure we're not loading
+      setLoading(false);
+      return;
+    }
+    
+    if (!user) return;
 
     const fetchEntry = async () => {
       const { data, error } = await supabase
