@@ -9,16 +9,225 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      entries: {
+        Row: {
+          content: string | null
+          created_at: string
+          creator_id: string
+          entry_type: Database["public"]["Enums"]["entry_type"]
+          id: string
+          is_favorite: boolean | null
+          is_public: boolean | null
+          password: string | null
+          share_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          creator_id: string
+          entry_type: Database["public"]["Enums"]["entry_type"]
+          id?: string
+          is_favorite?: boolean | null
+          is_public?: boolean | null
+          password?: string | null
+          share_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          creator_id?: string
+          entry_type?: Database["public"]["Enums"]["entry_type"]
+          id?: string
+          is_favorite?: boolean | null
+          is_public?: boolean | null
+          password?: string | null
+          share_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entries_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      entry_tags: {
+        Row: {
+          entry_id: string
+          tag_id: string
+        }
+        Insert: {
+          entry_id: string
+          tag_id: string
+        }
+        Update: {
+          entry_id?: string
+          tag_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entry_tags_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entry_tags_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      files: {
+        Row: {
+          created_at: string
+          entry_id: string | null
+          filename: string
+          id: string
+          mimetype: string
+          size: number
+          storage_path: string
+        }
+        Insert: {
+          created_at?: string
+          entry_id?: string | null
+          filename: string
+          id?: string
+          mimetype: string
+          size: number
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          entry_id?: string | null
+          filename?: string
+          id?: string
+          mimetype?: string
+          size?: number
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "files_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      related_entries: {
+        Row: {
+          entry_id: string
+          related_entry_id: string
+        }
+        Insert: {
+          entry_id: string
+          related_entry_id: string
+        }
+        Update: {
+          entry_id?: string
+          related_entry_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "related_entries_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "related_entries_related_entry_id_fkey"
+            columns: ["related_entry_id"]
+            isOneToOne: false
+            referencedRelation: "entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tags: {
+        Row: {
+          created_at: string
+          creator_id: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          creator_id: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tags_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      check_entry_password: {
+        Args: { entry_id: string; provided_password: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      entry_type:
+        | "Company"
+        | "Contact"
+        | "Program"
+        | "Interview Prep"
+        | "Reflection"
+        | "General Note"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -133,6 +342,15 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      entry_type: [
+        "Company",
+        "Contact",
+        "Program",
+        "Interview Prep",
+        "Reflection",
+        "General Note",
+      ],
+    },
   },
 } as const
