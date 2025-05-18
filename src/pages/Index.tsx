@@ -20,7 +20,7 @@ const Index = () => {
         </div>
       </div>
       <div className="mt-16 text-center text-sm text-muted-foreground">
-        <p>Powered by Lovable - Your personal AI development platform</p>
+        <p>Jacob Tartabini’s Brain – A personal hub of knowledge</p>
       </div>
     </div>
   );
