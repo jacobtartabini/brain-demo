@@ -6,7 +6,7 @@ const Index = () => {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-background to-muted p-4">
       <div className="text-center max-w-3xl mx-auto">
-        <h1 className="text-4xl font-extrabold tracking-tight mb-4 sm:text-5xl">Welcome to Brain</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight mb-4 sm:text-5xl">Welcome to Brain 🧠</h1>
         <p className="text-xl text-muted-foreground mb-8">
           Your personal knowledge base for storing and organizing information
         </p>
