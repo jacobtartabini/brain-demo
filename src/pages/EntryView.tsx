@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -44,7 +45,7 @@ const EntryView = () => {
         .from("entries")
         .select(`
           *,
-          creator:profiles!entries_creator_id_fkey(email)
+          creator:profiles!entries_creator_id_fkey(id)
         `)
         .eq("id", id)
         .single();
@@ -55,9 +56,15 @@ const EntryView = () => {
         return;
       }
 
+      // Get creator email from auth system if it's the current user
+      let creatorEmail = "Unknown";
+      if (user.id === data.creator_id) {
+        creatorEmail = user.email || "Unknown";
+      }
+
       const entryWithEmail = {
         ...data,
-        creator_email: data.creator?.email || "Unknown",
+        creator_email: creatorEmail,
       };
 
       setEntry(entryWithEmail);
@@ -70,7 +77,9 @@ const EntryView = () => {
       } else {
         setIsAuthenticated(true);
         // Fetch related entries
-        fetchRelatedEntries(data.id, data.entry_type as string);
+        if (data.entry_type) {
+          fetchRelatedEntries(data.id, data.entry_type);
+        }
       }
 
       setLoading(false);
@@ -79,7 +88,7 @@ const EntryView = () => {
     fetchEntry();
   }, [id, navigate, user, isAuthenticated]);
 
-  const fetchRelatedEntries = async (entryId: string, entryType: string) => {
+  const fetchRelatedEntries = async (entryId: string, entryType: Database["public"]["Enums"]["entry_type"]) => {
     // Find entries with the same type, excluding the current entry
     const { data, error } = await supabase
       .from("entries")
@@ -102,7 +111,9 @@ const EntryView = () => {
     if (passwordInput === entry.password) {
       setIsAuthenticated(true);
       setPasswordDialogOpen(false);
-      fetchRelatedEntries(entry.id, entry.entry_type as string);
+      if (entry.entry_type) {
+        fetchRelatedEntries(entry.id, entry.entry_type);
+      }
     } else {
       toast.error("Incorrect password");
     }

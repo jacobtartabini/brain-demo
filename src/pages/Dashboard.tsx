@@ -35,12 +35,12 @@ const Dashboard = () => {
       
       setLoading(true);
       
-      // Get entries with creator email information
+      // Get entries with creator profile information
       const { data, error } = await supabase
         .from("entries")
         .select(`
           *,
-          creator:profiles!entries_creator_id_fkey(email)
+          creator:profiles!entries_creator_id_fkey(id, email)
         `)
         .order("updated_at", { ascending: false });
 
@@ -49,10 +49,19 @@ const Dashboard = () => {
         console.error("Error fetching entries:", error);
       } else {
         // Transform data to include email from profiles
-        const entriesWithEmail = data?.map(entry => ({
-          ...entry,
-          creator_email: entry.creator?.email || "Unknown",
-        })) || [];
+        const entriesWithEmail = data?.map(entry => {
+          // Access email from auth.users through profiles if available
+          let creatorEmail = "Unknown";
+          if (entry.creator && entry.creator.id) {
+            // Get email from the auth system if possible
+            creatorEmail = user.id === entry.creator.id ? user.email || "Unknown" : "Unknown";
+          }
+          
+          return {
+            ...entry,
+            creator_email: creatorEmail,
+          };
+        }) || [];
         
         setEntries(entriesWithEmail);
         
