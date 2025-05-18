@@ -24,6 +24,9 @@ type RelatedEntry = {
   entry_type: string;
 };
 
+// Define a type for the entry_type based on the Database type
+type EntryType = Database["public"]["Enums"]["entry_type"];
+
 const EntryView = () => {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
@@ -85,7 +88,7 @@ const EntryView = () => {
     fetchEntry();
   }, [id, navigate, user, isAuthenticated]);
 
-  const fetchRelatedEntries = async (entryId: string, entryType: string) => {
+  const fetchRelatedEntries = async (entryId: string, entryType: EntryType) => {
     // Find entries with the same type, excluding the current entry
     const { data, error } = await supabase
       .from("entries")
