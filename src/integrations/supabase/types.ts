@@ -17,6 +17,7 @@ export type Database = {
           entry_type: Database["public"]["Enums"]["entry_type"]
           id: string
           is_favorite: boolean | null
+          is_pinned: boolean | null
           is_public: boolean | null
           password: string | null
           share_id: string | null
@@ -30,6 +31,7 @@ export type Database = {
           entry_type: Database["public"]["Enums"]["entry_type"]
           id?: string
           is_favorite?: boolean | null
+          is_pinned?: boolean | null
           is_public?: boolean | null
           password?: string | null
           share_id?: string | null
@@ -43,6 +45,7 @@ export type Database = {
           entry_type?: Database["public"]["Enums"]["entry_type"]
           id?: string
           is_favorite?: boolean | null
+          is_pinned?: boolean | null
           is_public?: boolean | null
           password?: string | null
           share_id?: string | null

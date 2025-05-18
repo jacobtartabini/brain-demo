@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -41,7 +40,7 @@ const Dashboard = () => {
         .from("entries")
         .select(`
           *,
-          creator:creator_id(email)
+          creator:profiles!entries_creator_id_fkey(email)
         `)
         .order("updated_at", { ascending: false });
 
@@ -49,6 +48,7 @@ const Dashboard = () => {
         toast.error("Failed to load entries");
         console.error("Error fetching entries:", error);
       } else {
+        // Transform data to include email from profiles
         const entriesWithEmail = data?.map(entry => ({
           ...entry,
           creator_email: entry.creator?.email || "Unknown",
@@ -108,6 +108,7 @@ const Dashboard = () => {
   };
 
   const togglePinned = async (entry: Entry) => {
+    // Use optional chaining for type safety
     const isPinned = entry.is_pinned || false;
     
     const { error } = await supabase

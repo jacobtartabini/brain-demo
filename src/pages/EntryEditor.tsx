@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -29,7 +28,7 @@ const EntryEditor = () => {
   
   const [loading, setLoading] = useState(!isNewEntry);
   const [saving, setSaving] = useState(false);
-  const [entry, setEntry] = useState<EntryInsert>({
+  const [entry, setEntry] = useState<EntryInsert & { is_pinned?: boolean }>({
     title: "",
     content: "",
     creator_id: user?.id || "",
@@ -104,7 +103,7 @@ const EntryEditor = () => {
     try {
       if (isNewEntry) {
         // Ensure creator_id is set properly before insert
-        const entryToInsert: EntryInsert = {
+        const entryToInsert: EntryInsert & { is_pinned?: boolean } = {
           ...entry,
           creator_id: user.id,
         };

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -45,7 +44,7 @@ const EntryView = () => {
         .from("entries")
         .select(`
           *,
-          creator:creator_id(email)
+          creator:profiles!entries_creator_id_fkey(email)
         `)
         .eq("id", id)
         .single();
@@ -71,7 +70,7 @@ const EntryView = () => {
       } else {
         setIsAuthenticated(true);
         // Fetch related entries
-        fetchRelatedEntries(data.id, data.entry_type);
+        fetchRelatedEntries(data.id, data.entry_type as string);
       }
 
       setLoading(false);
@@ -103,7 +102,7 @@ const EntryView = () => {
     if (passwordInput === entry.password) {
       setIsAuthenticated(true);
       setPasswordDialogOpen(false);
-      fetchRelatedEntries(entry.id, entry.entry_type);
+      fetchRelatedEntries(entry.id, entry.entry_type as string);
     } else {
       toast.error("Incorrect password");
     }
