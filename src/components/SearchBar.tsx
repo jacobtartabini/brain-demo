@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { SidebarInput } from "@/components/ui/sidebar";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, X, Filter } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -62,7 +62,7 @@ export const SearchBar = () => {
     <div className="relative w-full">
       <div className="flex gap-1">
         <div className="flex-1 relative">
-          <SidebarInput
+          <Input
             placeholder="Search entries..."
             value={query}
             onChange={handleQueryChange}

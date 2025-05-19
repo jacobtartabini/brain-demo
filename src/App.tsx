@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter as Router,
   Routes,
@@ -25,39 +26,41 @@ import SharedNotes from "./pages/SharedNotes";
 
 function App() {
   return (
-    <AuthProvider>
-      <ThemeProvider defaultTheme="system" storageKey="theme">
-        <ServiceWorkerManager />
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/dashboard" element={
-            <ProtectedRoute>
-              <DashboardLayout>
-                <Outlet />
-              </DashboardLayout>
-            </ProtectedRoute>
-          }>
-            <Route index element={<Dashboard />} />
-            <Route path="entry/:id" element={<EntryView />} />
-            <Route path="edit/:id" element={<EntryEditor />} />
-            <Route path="entry/new" element={<EntryEditor />} />
-          </Route>
-          <Route path="/shared-notes" element={
-            <ProtectedRoute>
-              <DashboardLayout>
-                <SharedNotes />
-              </DashboardLayout>
-            </ProtectedRoute>
-          } />
-          <Route path="/shared/:shareId" element={<SharedEntry />} />
-          <Route path="/share-target" element={<ShareTarget />} />
-          <Route path="/protocol-handler" element={<ProtocolHandler />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        <Toaster richColors />
-      </ThemeProvider>
-    </AuthProvider>
+    <Router>
+      <AuthProvider>
+        <ThemeProvider defaultTheme="system" storageKey="theme">
+          <ServiceWorkerManager />
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/dashboard" element={
+              <ProtectedRoute>
+                <DashboardLayout>
+                  <Outlet />
+                </DashboardLayout>
+              </ProtectedRoute>
+            }>
+              <Route index element={<Dashboard />} />
+              <Route path="entry/:id" element={<EntryView />} />
+              <Route path="edit/:id" element={<EntryEditor />} />
+              <Route path="entry/new" element={<EntryEditor />} />
+            </Route>
+            <Route path="/shared-notes" element={
+              <ProtectedRoute>
+                <DashboardLayout>
+                  <SharedNotes />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } />
+            <Route path="/shared/:shareId" element={<SharedEntry />} />
+            <Route path="/share-target" element={<ShareTarget />} />
+            <Route path="/protocol-handler" element={<ProtocolHandler />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+          <Toaster richColors />
+        </ThemeProvider>
+      </AuthProvider>
+    </Router>
   );
 }
 

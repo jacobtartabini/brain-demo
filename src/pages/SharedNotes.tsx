@@ -7,14 +7,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { BookMarked, Search, Plus, RefreshCw } from "lucide-react";
+
+type EntryType = "Company" | "Contact" | "Program" | "Interview Prep" | "Reflection" | "General Note";
 
 type Entry = {
   id: string;
   title: string;
   content: string | null;
-  entry_type: string;
+  entry_type: EntryType;
   creator_id: string;
   creator_email?: string;
   is_favorite: boolean;
