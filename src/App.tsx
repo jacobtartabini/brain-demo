@@ -1,74 +1,64 @@
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  Outlet,
+} from "react-router-dom";
+import { AuthProvider } from "./contexts/AuthContext";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
+import { ServiceWorkerManager } from "./ServiceWorkerManager";
 
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { ThemeProvider } from "next-themes";
-import { AuthProvider } from "@/contexts/AuthContext";
-import ServiceWorkerManager from "@/components/ServiceWorkerManager";
-
-// Pages
+import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
-import EntryEditor from "./pages/EntryEditor";
 import EntryView from "./pages/EntryView";
+import EntryEditor from "./pages/EntryEditor";
 import SharedEntry from "./pages/SharedEntry";
 import ShareTarget from "./pages/ShareTarget";
 import ProtocolHandler from "./pages/ProtocolHandler";
 import NotFound from "./pages/NotFound";
-import Index from "./pages/Index";
-
-// Layouts
-import DashboardLayout from "./components/layouts/DashboardLayout";
-
-// Protected route component
+import DashboardLayout from "./layouts/DashboardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import SharedNotes from "./pages/SharedNotes";
 
-const queryClient = new QueryClient();
-
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="light">
-      <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <ServiceWorkerManager />
-          <BrowserRouter>
-            <Routes>
-              {/* Public routes */}
-              <Route path="/" element={<Index />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/shared/:shareId" element={<SharedEntry />} />
-              
-              {/* Special PWA routes */}
-              <Route path="/dashboard/share-target" element={<ShareTarget />} />
-              <Route path="/protocol" element={<ProtocolHandler />} />
-              
-              {/* Protected routes */}
-              <Route 
-                path="/dashboard" 
-                element={
-                  <ProtectedRoute>
-                    <DashboardLayout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route index element={<Dashboard />} />
-                <Route path="new-entry" element={<EntryEditor />} />
-                <Route path="entry/:id" element={<EntryView />} />
-                <Route path="edit/:id" element={<EntryEditor />} />
-              </Route>
-              
-              {/* 404 Route */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </BrowserRouter>
-        </TooltipProvider>
-      </AuthProvider>
-    </ThemeProvider>
-  </QueryClientProvider>
-);
+function App() {
+  return (
+    <AuthProvider>
+      <ThemeProvider defaultTheme="system" storageKey="theme">
+        <ServiceWorkerManager />
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/dashboard" element={
+            <ProtectedRoute>
+              <DashboardLayout>
+                <Outlet />
+              </DashboardLayout>
+            </ProtectedRoute>
+          }>
+            <Route index element={<Dashboard />} />
+            <Route path="entry/:id" element={<EntryView />} />
+            <Route path="edit/:id" element={<EntryEditor />} />
+            <Route path="entry/new" element={<EntryEditor />} />
+          </Route>
+          <Route path="/shared-notes" element={
+            <ProtectedRoute>
+              <DashboardLayout>
+                <SharedNotes />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/shared/:shareId" element={<SharedEntry />} />
+          <Route path="/share-target" element={<ShareTarget />} />
+          <Route path="/protocol-handler" element={<ProtocolHandler />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+        <Toaster richColors />
+      </ThemeProvider>
+    </AuthProvider>
+  );
+}
 
 export default App;

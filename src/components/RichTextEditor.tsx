@@ -20,12 +20,18 @@ export const RichTextEditor = ({ content, onChange, className }: RichTextEditorP
     extensions: [
       StarterKit,
       Link.configure({
-        openOnClick: false,
+        openOnClick: true,
         HTMLAttributes: {
           class: 'text-primary underline',
+          target: '_blank',
+          rel: 'noopener noreferrer',
         },
       }),
-      Image,
+      Image.configure({
+        HTMLAttributes: {
+          class: 'rounded-md max-w-full',
+        },
+      }),
     ],
     content,
     onUpdate: ({ editor }) => {
@@ -38,9 +44,9 @@ export const RichTextEditor = ({ content, onChange, className }: RichTextEditorP
   }
 
   const addImage = () => {
-    const url = window.prompt('URL');
+    const url = window.prompt('Image URL');
     if (url) {
-      editor.chain().focus().setImage({ src: url }).run();
+      editor.chain().focus().setImage({ src: url, alt: 'Image' }).run();
     }
   };
 
@@ -53,12 +59,10 @@ export const RichTextEditor = ({ content, onChange, className }: RichTextEditorP
     }
 
     if (url === '') {
-      // Fix: Using unsetMark instead of unsetLink
       editor.chain().focus().extendMarkRange('link').unsetMark('link').run();
       return;
     }
 
-    // Fix: Using setMark instead of setLink
     editor.chain().focus().extendMarkRange('link').setMark('link', { href: url }).run();
   };
 

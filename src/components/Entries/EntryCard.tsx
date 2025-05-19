@@ -5,7 +5,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Star, Pin, MoreVertical, Share, Lock } from "lucide-react";
+import { Star, Pin, MoreVertical, Share, Lock, Plus } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 
 type Entry = {
@@ -29,6 +29,7 @@ type EntryCardProps = {
   togglePinned: (entry: Entry) => void;
   copyShareLink: (entry: Entry) => void;
   stripHtmlTags: (html: string | null) => string;
+  addToPersonalDashboard?: (entry: Entry) => void;
 };
 
 export const EntryCard: React.FC<EntryCardProps> = ({
@@ -37,7 +38,8 @@ export const EntryCard: React.FC<EntryCardProps> = ({
   toggleFavorite,
   togglePinned,
   copyShareLink,
-  stripHtmlTags
+  stripHtmlTags,
+  addToPersonalDashboard
 }) => {
   const isOwner = currentUserId === entry.creator_id;
   const entryDate = new Date(entry.updated_at).toLocaleDateString();
@@ -124,12 +126,25 @@ export const EntryCard: React.FC<EntryCardProps> = ({
                     <DropdownMenuItem asChild>
                       <Link to={`/dashboard/edit/${entry.id}`}>Edit entry</Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={handleShare}>
+                    <DropdownMenuItem onClick={() => copyShareLink(entry)}>
                       Share entry
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </>
+            )}
+            
+            {!isOwner && addToPersonalDashboard && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => addToPersonalDashboard(entry)}
+                title="Add to your dashboard"
+              >
+                <Plus className="h-4 w-4" />
+                <span className="sr-only">Add to your notes</span>
+              </Button>
             )}
           </div>
         </div>
@@ -142,7 +157,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({
         
         <div className="text-xs text-muted-foreground">
           {entryDate}
-          {entry.creator_email && entry.creator_email !== currentUserId && (
+          {entry.creator_email && entry.creator_id !== currentUserId && (
             <> · {entry.creator_email}</>
           )}
         </div>

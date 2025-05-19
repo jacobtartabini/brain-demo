@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/components/ui/sonner";
-import { Save, ArrowLeft, Trash2, Upload, Pin, Star, Lock } from "lucide-react";
+import { Save, ArrowLeft, Trash2, Upload, Pin, Star, Lock, CheckCircle } from "lucide-react";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { Database } from "@/integrations/supabase/types";
 import { Constants } from "@/integrations/supabase/types";
@@ -30,6 +30,8 @@ const EntryEditor = () => {
   
   const [loading, setLoading] = useState(!isNewEntry);
   const [saving, setSaving] = useState(false);
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [autoSaving, setAutoSaving] = useState(false);
   const [entry, setEntry] = useState<EntryInsert & { is_pinned?: boolean }>({
     title: "",
     content: "",
@@ -39,6 +41,10 @@ const EntryEditor = () => {
     is_favorite: false,
     is_pinned: false,
   });
+
+  // Timer ref for autosave
+  const autosaveTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const contentChangedRef = useRef(false);
 
   // Available entry types from the Supabase constants
   const entryTypes = Constants.public.Enums.entry_type;
@@ -83,11 +89,75 @@ const EntryEditor = () => {
       }
 
       setEntry(data);
+      setLastSaved(new Date(data.updated_at));
       setLoading(false);
     };
 
     fetchEntry();
   }, [id, isNewEntry, navigate, user]);
+
+  // Set up autosave when entry content changes
+  useEffect(() => {
+    if (!isNewEntry && !loading && user && entry.id) {
+      // Clear any existing timer
+      if (autosaveTimerRef.current) {
+        clearTimeout(autosaveTimerRef.current);
+      }
+
+      // Only set the timer if content has changed
+      if (contentChangedRef.current) {
+        autosaveTimerRef.current = setTimeout(() => {
+          handleAutosave();
+        }, 5000); // Autosave after 5 seconds of inactivity
+      }
+    }
+
+    // Cleanup function
+    return () => {
+      if (autosaveTimerRef.current) {
+        clearTimeout(autosaveTimerRef.current);
+      }
+    };
+  }, [entry, loading, user, isNewEntry]);
+
+  const handleAutosave = async () => {
+    if (isNewEntry || !entry.id || !user) return;
+    
+    if (!entry.title?.trim()) return;
+    
+    try {
+      setAutoSaving(true);
+      
+      const { error } = await supabase
+        .from("entries")
+        .update({
+          title: entry.title,
+          content: entry.content,
+          entry_type: entry.entry_type,
+          is_public: entry.is_public,
+          is_favorite: entry.is_favorite,
+          is_pinned: entry.is_pinned,
+          password: entry.password,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", entry.id);
+
+      if (error) throw error;
+      
+      const now = new Date();
+      setLastSaved(now);
+      contentChangedRef.current = false;
+      
+      // Show a subtle toast message
+      toast.success("Changes autosaved", {
+        duration: 2000,
+      });
+    } catch (error: any) {
+      console.error("Error autosaving entry:", error);
+    } finally {
+      setAutoSaving(false);
+    }
+  };
 
   const handleSave = async () => {
     if (!user) {
@@ -122,6 +192,11 @@ const EntryEditor = () => {
 
         if (error) throw error;
         
+        // Update the entry ID for autosave functionality
+        if (data && data.length > 0) {
+          setEntry(prev => ({ ...prev, id: data[0].id }));
+        }
+        
         toast.success("Entry created successfully");
         
         // Navigate back to the previous page after save
@@ -142,6 +217,10 @@ const EntryEditor = () => {
           .eq("id", id);
 
         if (error) throw error;
+        
+        const now = new Date();
+        setLastSaved(now);
+        contentChangedRef.current = false;
         
         toast.success("Entry saved successfully");
         
@@ -180,7 +259,13 @@ const EntryEditor = () => {
   };
 
   const handleFileUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!user || !id || isNewEntry) {
+    if (!user) {
+      toast.error("You must be logged in to upload files");
+      return;
+    }
+    
+    // For new entries, we need to save the entry first
+    if (isNewEntry) {
       toast.error("Please save the entry before uploading files");
       return;
     }
@@ -193,7 +278,7 @@ const EntryEditor = () => {
     try {
       // Upload the file to storage
       const filePath = `${user.id}/${id}/${file.name}`;
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError, data } = await supabase.storage
         .from("entry_attachments")
         .upload(filePath, file);
         
@@ -223,13 +308,17 @@ const EntryEditor = () => {
       if (fileExtension && ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(fileExtension)) {
         contentUpdate = `<img src="${fileUrl}" alt="${file.name}" />`;
       } else {
-        contentUpdate = `<a href="${fileUrl}">${file.name}</a>`;
+        contentUpdate = `<a href="${fileUrl}" target="_blank">${file.name}</a>`;
       }
       
+      const newContent = (entry.content || '') + contentUpdate;
       setEntry(prev => ({
         ...prev,
-        content: (prev.content || '') + contentUpdate
+        content: newContent
       }));
+      
+      // Mark content as changed for autosave
+      contentChangedRef.current = true;
       
     } catch (error: any) {
       toast.error("Error uploading file");
@@ -238,7 +327,19 @@ const EntryEditor = () => {
       // Reset the file input
       e.target.value = '';
     }
-  }, [id, isNewEntry, user]);
+  }, [id, isNewEntry, user, entry.content]);
+
+  // Handle content changes and mark for autosave
+  const handleContentChange = (newContent: string) => {
+    setEntry(prev => ({ ...prev, content: newContent }));
+    contentChangedRef.current = true;
+  };
+
+  // Handle field changes and mark for autosave
+  const handleFieldChange = (field: string, value: any) => {
+    setEntry(prev => ({ ...prev, [field]: value }));
+    contentChangedRef.current = true;
+  };
 
   if (loading) {
     return (
@@ -273,7 +374,19 @@ const EntryEditor = () => {
             {isNewEntry ? "Create New Entry" : "Edit Entry"}
           </h1>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 items-center">
+          {!isNewEntry && lastSaved && (
+            <div className="text-xs text-muted-foreground flex items-center">
+              {autoSaving ? (
+                <>Saving...</>
+              ) : (
+                <>
+                  <CheckCircle className="h-3 w-3 mr-1 text-green-500" />
+                  Last saved: {lastSaved.toLocaleTimeString()}
+                </>
+              )}
+            </div>
+          )}
           {!isNewEntry && (
             <Button variant="destructive" onClick={handleDelete}>
               <Trash2 className="h-4 w-4 mr-2" />
@@ -293,7 +406,7 @@ const EntryEditor = () => {
           <Input
             id="title"
             value={entry.title || ""}
-            onChange={(e) => setEntry({ ...entry, title: e.target.value })}
+            onChange={(e) => handleFieldChange("title", e.target.value)}
             placeholder="Enter a title"
             className="max-w-2xl mt-1"
           />
@@ -303,7 +416,7 @@ const EntryEditor = () => {
           <Label htmlFor="type">Category</Label>
           <Select
             value={entry.entry_type}
-            onValueChange={(value) => setEntry({ ...entry, entry_type: value as EntryType })}
+            onValueChange={(value) => handleFieldChange("entry_type", value as EntryType)}
             required
           >
             <SelectTrigger className="max-w-xs mt-1">
@@ -327,7 +440,7 @@ const EntryEditor = () => {
           <div className="mt-1">
             <RichTextEditor
               content={entry.content || ''}
-              onChange={(newContent) => setEntry({ ...entry, content: newContent })}
+              onChange={handleContentChange}
             />
           </div>
         </div>
@@ -363,7 +476,7 @@ const EntryEditor = () => {
                     id="public" 
                     checked={entry.is_public || false}
                     onCheckedChange={(checked) => 
-                      setEntry({ ...entry, is_public: checked === true })
+                      handleFieldChange("is_public", checked === true)
                     }
                   />
                   <Label htmlFor="public" className="flex items-center">
@@ -376,7 +489,7 @@ const EntryEditor = () => {
                     id="favorite" 
                     checked={entry.is_favorite || false}
                     onCheckedChange={(checked) => 
-                      setEntry({ ...entry, is_favorite: checked === true })
+                      handleFieldChange("is_favorite", checked === true)
                     }
                   />
                   <Label htmlFor="favorite" className="flex items-center">
@@ -390,7 +503,7 @@ const EntryEditor = () => {
                     id="pinned" 
                     checked={entry.is_pinned || false}
                     onCheckedChange={(checked) => 
-                      setEntry({ ...entry, is_pinned: checked === true })
+                      handleFieldChange("is_pinned", checked === true)
                     }
                   />
                   <Label htmlFor="pinned" className="flex items-center">
@@ -414,7 +527,7 @@ const EntryEditor = () => {
                   id="password"
                   type="password"
                   value={entry.password || ""}
-                  onChange={(e) => setEntry({ ...entry, password: e.target.value })}
+                  onChange={(e) => handleFieldChange("password", e.target.value)}
                   placeholder="Leave blank for no password"
                   className="max-w-full"
                 />
