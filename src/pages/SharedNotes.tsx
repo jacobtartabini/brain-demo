@@ -7,9 +7,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { BookMarked, Search, Plus, RefreshCw } from "lucide-react";
+import { BookMarked, Search, RefreshCw } from "lucide-react";
+import { Database } from "@/integrations/supabase/types";
 
-type EntryType = "Company" | "Contact" | "Program" | "Interview Prep" | "Reflection" | "General Note";
+type EntryType = Database["public"]["Enums"]["entry_type"];
 
 type Entry = {
   id: string;
@@ -253,13 +254,13 @@ const SharedNotes = () => {
                 toggleFavorite={toggleFavorite}
                 togglePinned={togglePinned}
                 copyShareLink={copyShareLink}
+                addToPersonalDashboard={addToPersonalDashboard}
               />
               <Button
                 className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
                 size="sm"
                 onClick={() => addToPersonalDashboard(entry)}
               >
-                <Plus className="h-4 w-4 mr-2" />
                 Add to My Notes
               </Button>
             </div>

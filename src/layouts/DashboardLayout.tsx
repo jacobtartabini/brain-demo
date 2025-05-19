@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Outlet, useLocation, Link, useNavigate } from "react-router-dom";
-import { LogOut, Plus, Sun, Moon } from "lucide-react";
+import { LogOut, Plus, Sun, Moon, BookMarked } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
@@ -117,6 +117,15 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                     <Link to="/dashboard/entry/new" className="w-full justify-start gap-2">
                       <Plus className="h-4 w-4" />
                       <span>New Entry</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <Link to="/shared-notes" className="w-full justify-start gap-2">
+                      <BookMarked className="h-4 w-4" />
+                      <span>Shared Notes</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
