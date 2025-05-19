@@ -51,16 +51,25 @@ const features = [
 
 const Index = () => {
   const [animatedText, setAnimatedText] = useState("notes");
+  const [animationState, setAnimationState] = useState("visible");
   const { user, loading } = useAuth();
   
-  // Text animation for the headline - ensure this hook is always called
+  // Enhanced text animation for the headline with fade-up transition
   useEffect(() => {
     const texts = ["notes", "ideas", "knowledge", "thoughts", "insights"];
     let currentIndex = 0;
     
     const intervalId = setInterval(() => {
-      currentIndex = (currentIndex + 1) % texts.length;
-      setAnimatedText(texts[currentIndex]);
+      // Start fade-out animation
+      setAnimationState("hidden");
+      
+      // Change text and fade back in after a short delay
+      setTimeout(() => {
+        currentIndex = (currentIndex + 1) % texts.length;
+        setAnimatedText(texts[currentIndex]);
+        setAnimationState("visible");
+      }, 500); // Half of the interval for a smooth transition
+      
     }, 3000);
     
     return () => clearInterval(intervalId);
@@ -85,7 +94,11 @@ const Index = () => {
           <div className="h-20">
             <p className="text-xl sm:text-2xl md:text-3xl text-muted-foreground mb-8">
               Your personal knowledge base for storing and organizing <br />
-              <span key={animatedText} className="text-primary font-medium inline-block transition-all animate-fade-in">
+              <span 
+                key={animatedText} 
+                className={`text-primary font-medium inline-block transition-all duration-500 transform
+                  ${animationState === "visible" ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+              >
                 {animatedText}
               </span>
             </p>
