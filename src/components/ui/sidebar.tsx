@@ -104,9 +104,21 @@ export function SidebarMenuItem({ children }: { children: React.ReactNode }) {
   return <div>{children}</div>;
 }
 
-export function SidebarMenuButton({ asChild, ...props }: { asChild?: boolean, children: React.ReactNode, className?: string, onClick?: () => void }) {
-  const Comp = asChild ? React.Fragment : Button;
-  return <Comp variant="ghost" className="w-full justify-start gap-2" {...props} />;
+export function SidebarMenuButton({ 
+  asChild, 
+  children, 
+  className, 
+  onClick 
+}: { 
+  asChild?: boolean; 
+  children: React.ReactNode; 
+  className?: string; 
+  onClick?: () => void;
+}) {
+  if (asChild) {
+    return <div className={`w-full justify-start gap-2 ${className || ''}`} onClick={onClick}>{children}</div>;
+  }
+  return <Button variant="ghost" className={`w-full justify-start gap-2 ${className || ''}`} onClick={onClick}>{children}</Button>;
 }
 
 export function SidebarInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
