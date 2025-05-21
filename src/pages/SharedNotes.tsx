@@ -42,8 +42,8 @@ const SharedNotes = () => {
   const fetchPublicEntries = async () => {
     setLoading(true);
     try {
-      // Fetch public entries not created by current user
-      const { data, error } = await supabase
+      // Fetch public entries not created by the current user
+      const { data: publicEntries, error } = await supabase
         .from("entries")
         .select("*")
         .eq("is_public", true)
@@ -54,24 +54,40 @@ const SharedNotes = () => {
         throw error;
       }
 
-      // Get creator emails for each entry
-      const entriesWithEmails = await Promise.all(
-        (data || []).map(async (entry) => {
-          // This is a simplified approach - in a real app, you might want to batch these queries
-          const { data: userData } = await supabase
+      console.log("Found public entries:", publicEntries?.length);
+
+      if (!publicEntries || publicEntries.length === 0) {
+        setEntries([]);
+        setLoading(false);
+        return;
+      }
+
+      // Get creator information for each entry
+      const entriesWithCreators = await Promise.all(
+        publicEntries.map(async (entry) => {
+          // Get creator profile info
+          const { data: creatorData, error: creatorError } = await supabase
             .from("profiles")
-            .select("*")
+            .select("full_name")
             .eq("id", entry.creator_id)
             .single();
 
+          if (creatorError) {
+            console.error("Error fetching creator info:", creatorError);
+            return {
+              ...entry,
+              creator_email: "Unknown User",
+            };
+          }
+
           return {
             ...entry,
-            creator_email: userData?.full_name || "Unknown", 
+            creator_email: creatorData?.full_name || "Unknown User",
           };
         })
       );
 
-      setEntries(entriesWithEmails);
+      setEntries(entriesWithCreators);
     } catch (error: any) {
       console.error("Error fetching public entries:", error);
       toast.error("Failed to load public entries");
@@ -89,7 +105,7 @@ const SharedNotes = () => {
     setSearching(true);
     try {
       // Search public entries by title and content
-      const { data, error } = await supabase
+      const { data: searchResults, error } = await supabase
         .from("entries")
         .select("*")
         .eq("is_public", true)
@@ -101,23 +117,29 @@ const SharedNotes = () => {
         throw error;
       }
 
-      // Get creator emails for each entry
-      const entriesWithEmails = await Promise.all(
-        (data || []).map(async (entry) => {
-          const { data: userData } = await supabase
+      if (!searchResults || searchResults.length === 0) {
+        setEntries([]);
+        setSearching(false);
+        return;
+      }
+
+      // Get creator info for search results
+      const entriesWithCreators = await Promise.all(
+        searchResults.map(async (entry) => {
+          const { data: creatorData } = await supabase
             .from("profiles")
-            .select("*")
+            .select("full_name")
             .eq("id", entry.creator_id)
             .single();
 
           return {
             ...entry,
-            creator_email: userData?.full_name || "Unknown",
+            creator_email: creatorData?.full_name || "Unknown User",
           };
         })
       );
 
-      setEntries(entriesWithEmails);
+      setEntries(entriesWithCreators);
     } catch (error: any) {
       console.error("Error searching public entries:", error);
       toast.error("Failed to search public entries");
