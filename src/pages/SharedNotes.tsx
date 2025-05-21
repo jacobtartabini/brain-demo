@@ -32,8 +32,11 @@ const SharedNotes = () => {
 
   const handleFetchPublicEntries = async () => {
     setLoading(true);
+    console.log("Fetching public entries for user:", user?.id);
+    
     try {
       const publicEntries = await fetchPublicEntries(user?.id);
+      console.log("Entries fetched:", publicEntries.length);
       setEntries(publicEntries);
     } catch (error: any) {
       console.error("Error fetching public entries:", error);
@@ -106,6 +109,8 @@ const SharedNotes = () => {
     // This is a placeholder function for EntryCard compatibility
     return;
   };
+
+  console.log("Render SharedNotes with entries:", entries.length);
 
   return (
     <div className="space-y-6">

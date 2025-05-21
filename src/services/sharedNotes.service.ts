@@ -20,17 +20,22 @@ export type Entry = {
 
 export async function fetchPublicEntries(currentUserId: string | undefined): Promise<Entry[]> {
   try {
+    console.log("Fetching public entries, current user ID:", currentUserId);
+    
     // Fetch public entries not created by the current user
     const { data: publicEntries, error } = await supabase
       .from("entries")
       .select("*")
       .eq("is_public", true)
-      .neq("creator_id", currentUserId || "")
+      .neq("creator_id", currentUserId || "dummy-id") // Use a dummy ID if currentUserId is undefined
       .order("updated_at", { ascending: false });
 
     if (error) {
+      console.error("Error in fetchPublicEntries:", error);
       throw error;
     }
+
+    console.log("Public entries fetched:", publicEntries?.length || 0);
 
     if (!publicEntries || publicEntries.length === 0) {
       return [];
@@ -61,6 +66,7 @@ export async function fetchPublicEntries(currentUserId: string | undefined): Pro
       })
     );
 
+    console.log("Entries with creators:", entriesWithCreators.length);
     return entriesWithCreators;
   } catch (error) {
     console.error("Error fetching public entries:", error);
@@ -73,18 +79,22 @@ export async function searchPublicEntries(
   currentUserId: string | undefined
 ): Promise<Entry[]> {
   try {
+    console.log("Searching public entries:", searchQuery);
     // Search public entries by title and content
     const { data: searchResults, error } = await supabase
       .from("entries")
       .select("*")
       .eq("is_public", true)
-      .neq("creator_id", currentUserId || "")
+      .neq("creator_id", currentUserId || "dummy-id") // Use dummy ID if currentUserId is undefined
       .or(`title.ilike.%${searchQuery}%,content.ilike.%${searchQuery}%`)
       .order("updated_at", { ascending: false });
 
     if (error) {
+      console.error("Error in searchPublicEntries:", error);
       throw error;
     }
+
+    console.log("Search results:", searchResults?.length || 0);
 
     if (!searchResults || searchResults.length === 0) {
       return [];

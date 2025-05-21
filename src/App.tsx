@@ -35,9 +35,7 @@ function App() {
             <Route path="/auth" element={<Auth />} />
             <Route path="/dashboard" element={
               <ProtectedRoute>
-                <DashboardLayout>
-                  <Outlet />
-                </DashboardLayout>
+                <DashboardLayout />
               </ProtectedRoute>
             }>
               <Route index element={<Dashboard />} />
@@ -47,11 +45,11 @@ function App() {
             </Route>
             <Route path="/shared-notes" element={
               <ProtectedRoute>
-                <DashboardLayout>
-                  <SharedNotes />
-                </DashboardLayout>
+                <DashboardLayout />
               </ProtectedRoute>
-            } />
+            }>
+              <Route index element={<SharedNotes />} />
+            </Route>
             <Route path="/shared/:shareId" element={<SharedEntry />} />
             <Route path="/share-target" element={<ShareTarget />} />
             <Route path="/protocol-handler" element={<ProtocolHandler />} />

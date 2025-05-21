@@ -22,7 +22,7 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 
-const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
+const DashboardLayout = () => {
   const { signOut, user } = useAuth();
   const { theme, setTheme } = useTheme();
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -115,7 +115,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link to="/dashboard/entry/new" className="flex items-center gap-2">
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-4 w-4 mr-2" />
                       <span>New</span>
                     </Link>
                   </SidebarMenuButton>
@@ -124,7 +124,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link to="/shared-notes" className="flex items-center gap-2">
-                      <BookMarked className="h-4 w-4" />
+                      <BookMarked className="h-4 w-4 mr-2" />
                       <span>Shared</span>
                     </Link>
                   </SidebarMenuButton>

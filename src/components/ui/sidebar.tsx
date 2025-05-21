@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { CategoryList } from "@/components/Categories/CategoryList";
 import { Input } from "@/components/ui/input";
 import * as React from "react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface SidebarProps {
   className?: string;
@@ -64,7 +65,7 @@ export function Sidebar({ className, children }: SidebarProps) {
   return (
     <div className={`${isOpen ? 'w-64' : 'w-0'} transition-all duration-300 overflow-hidden h-full bg-background border-r flex-shrink-0 ${className}`}>
       {isOpen && (
-        <div className="h-full space-y-4 py-4">
+        <div className="h-full flex flex-col">
           {children}
         </div>
       )}
@@ -77,7 +78,11 @@ export function SidebarHeader({ children }: { children: React.ReactNode }) {
 }
 
 export function SidebarContent({ children }: { children: React.ReactNode }) {
-  return <div className="px-3 py-2 flex-1 overflow-auto">{children}</div>;
+  return (
+    <ScrollArea className="px-3 py-2 flex-1">
+      {children}
+    </ScrollArea>
+  );
 }
 
 export function SidebarFooter({ children }: { children: React.ReactNode }) {
