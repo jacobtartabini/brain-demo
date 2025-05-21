@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -234,7 +233,7 @@ const Dashboard = () => {
             </span>
           )}
         </h1>
-        <Link to="/dashboard/new-entry">
+        <Link to="/dashboard/entry/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />
             New Entry

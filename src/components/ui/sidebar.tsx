@@ -116,9 +116,9 @@ export function SidebarMenuButton({
   onClick?: () => void;
 }) {
   if (asChild) {
-    return <div className={`w-full justify-start gap-2 ${className || ''}`} onClick={onClick}>{children}</div>;
+    return <div className={`w-full ${className || ''}`} onClick={onClick}>{children}</div>;
   }
-  return <Button variant="ghost" className={`w-full justify-start gap-2 ${className || ''}`} onClick={onClick}>{children}</Button>;
+  return <Button variant="ghost" className={`w-full justify-start ${className || ''}`} onClick={onClick}>{children}</Button>;
 }
 
 export function SidebarInput(props: React.InputHTMLAttributes<HTMLInputElement>) {

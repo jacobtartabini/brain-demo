@@ -114,18 +114,18 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
-                    <Link to="/dashboard/entry/new" className="w-full justify-start gap-2">
+                    <Link to="/dashboard/entry/new" className="flex items-center gap-2">
                       <Plus className="h-4 w-4" />
-                      <span>New Entry</span>
+                      <span>New</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
-                    <Link to="/shared-notes" className="w-full justify-start gap-2">
+                    <Link to="/shared-notes" className="flex items-center gap-2">
                       <BookMarked className="h-4 w-4" />
-                      <span>Shared Notes</span>
+                      <span>Shared</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

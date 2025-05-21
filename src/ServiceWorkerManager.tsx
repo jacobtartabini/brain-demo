@@ -54,3 +54,5 @@ export function ServiceWorkerManager() {
     </div>
   );
 }
+
+export default ServiceWorkerManager;

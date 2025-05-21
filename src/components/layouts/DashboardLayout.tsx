@@ -115,9 +115,9 @@ const DashboardLayout = () => {
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
-                    <Link to="/dashboard/new-entry" className="w-full justify-start gap-2">
+                    <Link to="/dashboard/entry/new" className="flex items-center gap-2">
                       <Plus className="h-4 w-4" />
-                      <span>New Entry</span>
+                      <span>New</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

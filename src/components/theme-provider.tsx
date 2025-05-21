@@ -1,15 +1,29 @@
 
-"use client"
+"use client";
 
-import * as React from "react"
-import { ThemeProvider as NextThemesProvider } from "next-themes"
+import * as React from "react";
+import { ThemeProvider as NextThemesProvider } from "next-themes";
+import { type ThemeProviderProps as NextThemeProviderProps } from "next-themes/dist/types";
 
-type ThemeProviderProps = {
+interface ThemeProviderProps extends Omit<NextThemeProviderProps, "attribute"> {
   children: React.ReactNode;
-  defaultTheme?: string;
-  storageKey?: string;
+  attribute?: NextThemeProviderProps["attribute"];
 }
 
-export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>
+export function ThemeProvider({
+  children,
+  defaultTheme = "system",
+  storageKey = "ui-theme",
+  ...props
+}: ThemeProviderProps) {
+  return (
+    <NextThemesProvider
+      defaultTheme={defaultTheme}
+      storageKey={storageKey}
+      attribute="class"
+      {...props}
+    >
+      {children}
+    </NextThemesProvider>
+  );
 }
