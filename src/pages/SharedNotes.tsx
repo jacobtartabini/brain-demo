@@ -79,6 +79,7 @@ const SharedNotes = () => {
 
     try {
       // Create a new entry for the current user based on the shared entry
+      // Now also copying the password if it exists
       const { error } = await supabase
         .from("entries")
         .insert({
@@ -88,6 +89,7 @@ const SharedNotes = () => {
           creator_id: user.id,
           is_public: false,
           is_favorite: false,
+          password: entry.password, // Copy the password if present
         })
         .select();
 
