@@ -15,7 +15,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Database } from "@/integrations/supabase/types";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 // Define types
 type Entry = Database["public"]["Tables"]["entries"]["Row"] & {
