@@ -15,6 +15,7 @@ type EntryListProps = {
   togglePinned: (entry: Entry) => void;
   copyShareLink: (entry: Entry) => void;
   stripHtmlTags: (html: string | null) => string;
+  onRemoveSharedEntry?: (entryId: string) => void;
 };
 
 export const EntryList = ({ 
@@ -23,7 +24,8 @@ export const EntryList = ({
   toggleFavorite,
   togglePinned,
   copyShareLink,
-  stripHtmlTags
+  stripHtmlTags,
+  onRemoveSharedEntry
 }: EntryListProps) => {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -36,6 +38,7 @@ export const EntryList = ({
           copyShareLink={copyShareLink}
           stripHtmlTags={stripHtmlTags}
           currentUserId={currentUserId}
+          onRemove={onRemoveSharedEntry}
         />
       ))}
     </div>

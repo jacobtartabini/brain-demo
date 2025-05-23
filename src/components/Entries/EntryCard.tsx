@@ -1,12 +1,13 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Star, Pin, MoreVertical, Share, Lock, Plus } from "lucide-react";
-import { toast } from "@/components/ui/sonner";
+import { Star, Pin, MoreVertical, Share, Lock, Plus, Trash } from "lucide-react";
+import { toast } from "sonner";
+import { isSharedEntry, removeSharedEntry } from "@/services/sharedNotes.service";
 
 type Entry = {
   id: string;
@@ -20,6 +21,7 @@ type Entry = {
   password?: string | null;
   share_id: string;
   updated_at: string;
+  is_shared_entry?: boolean;
 };
 
 type EntryCardProps = {
@@ -30,6 +32,7 @@ type EntryCardProps = {
   copyShareLink: (entry: Entry) => void;
   stripHtmlTags: (html: string | null) => string;
   addToPersonalDashboard?: (entry: Entry) => void;
+  onRemove?: (entryId: string) => void;
 };
 
 export const EntryCard: React.FC<EntryCardProps> = ({
@@ -39,10 +42,25 @@ export const EntryCard: React.FC<EntryCardProps> = ({
   togglePinned,
   copyShareLink,
   stripHtmlTags,
-  addToPersonalDashboard
+  addToPersonalDashboard,
+  onRemove
 }) => {
   const isOwner = currentUserId === entry.creator_id;
   const entryDate = new Date(entry.updated_at).toLocaleDateString();
+  const [isSharedEntryState, setIsSharedEntryState] = useState(false);
+  
+  // Check if entry is a shared entry that was added to personal dashboard
+  useEffect(() => {
+    if (isOwner && !entry.is_shared_entry) {
+      // Only check entries where user is owner but it might be a shared entry
+      const checkIfShared = async () => {
+        const shared = await isSharedEntry(entry.id);
+        setIsSharedEntryState(shared);
+      };
+      
+      checkIfShared();
+    }
+  }, [entry.id, isOwner, entry.is_shared_entry]);
   
   // Check if native sharing is available
   const canShare = !!navigator.share;
@@ -70,6 +88,29 @@ export const EntryCard: React.FC<EntryCardProps> = ({
       toast.success("Share link copied to clipboard");
     }
   };
+  
+  // Handle removing a shared entry
+  const handleRemoveShared = async () => {
+    if (onRemove) {
+      onRemove(entry.id);
+      return;
+    }
+    
+    const confirmed = window.confirm(
+      "Are you sure you want to remove this shared entry from your dashboard?"
+    );
+    
+    if (confirmed) {
+      const success = await removeSharedEntry(entry.id);
+      if (success) {
+        toast.success("Entry removed from your dashboard");
+        // Refresh the page to update the list
+        window.location.reload();
+      } else {
+        toast.error("Failed to remove entry");
+      }
+    }
+  };
 
   return (
     <Card>
@@ -83,7 +124,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({
           </Link>
           
           <div className="flex items-center gap-1">
-            {isOwner && (
+            {isOwner && !isSharedEntryState && (
               <>
                 {entry.is_favorite && (
                   <Button
@@ -134,6 +175,20 @@ export const EntryCard: React.FC<EntryCardProps> = ({
               </>
             )}
             
+            {/* Show Remove button for shared entries */}
+            {isOwner && isSharedEntryState && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-red-500 hover:text-red-700"
+                onClick={handleRemoveShared}
+                title="Remove shared entry"
+              >
+                <Trash className="h-4 w-4" />
+                <span className="sr-only">Remove shared entry</span>
+              </Button>
+            )}
+            
             {!isOwner && addToPersonalDashboard && (
               <Button
                 variant="ghost"
@@ -153,6 +208,11 @@ export const EntryCard: React.FC<EntryCardProps> = ({
           <Badge variant="outline" className="text-xs">
             {entry.entry_type}
           </Badge>
+          {isSharedEntryState && (
+            <Badge variant="outline" className="text-xs bg-blue-100 text-blue-800 border-blue-300">
+              Shared
+            </Badge>
+          )}
         </div>
         
         <div className="text-xs text-muted-foreground">
@@ -181,7 +241,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({
           <Link to={`/dashboard/entry/${entry.id}`}>View</Link>
         </Button>
 
-        {isOwner && (
+        {isOwner && !isSharedEntryState && (
           <Button 
             variant="outline" 
             size="sm" 
@@ -189,6 +249,19 @@ export const EntryCard: React.FC<EntryCardProps> = ({
             asChild
           >
             <Link to={`/dashboard/edit/${entry.id}`}>Edit</Link>
+          </Button>
+        )}
+        
+        {/* Add Remove button for shared entries */}
+        {isOwner && isSharedEntryState && (
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="flex-1 flex items-center justify-center mr-2 text-red-600 hover:text-red-700" 
+            onClick={handleRemoveShared}
+          >
+            <Trash className="h-4 w-4 mr-1" />
+            Remove
           </Button>
         )}
         

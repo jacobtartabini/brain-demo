@@ -15,6 +15,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Database } from "@/integrations/supabase/types";
+import { toast } from "react-toastify";
 
 // Define types
 type Entry = Database["public"]["Tables"]["entries"]["Row"] & {
@@ -206,6 +207,28 @@ const Dashboard = () => {
     navigator.clipboard.writeText(shareUrl);
   };
 
+  // Handle removing a shared entry
+  const handleRemoveSharedEntry = async (entryId: string) => {
+    try {
+      const { error } = await supabase
+        .from("entries")
+        .delete()
+        .eq("id", entryId);
+
+      if (error) {
+        console.error("Error removing shared entry:", error);
+        return;
+      }
+
+      // Remove the entry from the local state
+      setEntries(entries.filter(e => e.id !== entryId));
+      toast.success("Entry removed from your dashboard");
+    } catch (error) {
+      console.error("Error in handleRemoveSharedEntry:", error);
+      toast.error("Failed to remove entry");
+    }
+  };
+
   if (loading) {
     return (
       <div className="space-y-4">
@@ -259,6 +282,7 @@ const Dashboard = () => {
                 togglePinned={togglePinned}
                 copyShareLink={copyShareLink}
                 stripHtmlTags={stripHtmlTags}
+                onRemoveSharedEntry={handleRemoveSharedEntry}
               />
             </div>
           )}

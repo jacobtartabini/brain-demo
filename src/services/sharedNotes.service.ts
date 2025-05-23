@@ -16,6 +16,7 @@ export type Entry = {
   password?: string | null;
   share_id: string;
   updated_at: string;
+  is_shared_entry?: boolean; // New flag to identify shared entries
 };
 
 export async function fetchPublicEntries(currentUserId: string | undefined): Promise<Entry[]> {
@@ -127,4 +128,41 @@ export async function searchPublicEntries(
 export function stripHtmlTags(html: string | null): string {
   if (!html) return "";
   return html.replace(/<[^>]*>/g, "");
+}
+
+// New function to check if an entry is a shared entry that was added to personal dashboard
+export async function isSharedEntry(entryId: string): Promise<boolean> {
+  // Look for entries with titles ending with " (Shared)"
+  const { data, error } = await supabase
+    .from("entries")
+    .select("title")
+    .eq("id", entryId)
+    .single();
+    
+  if (error || !data) {
+    console.error("Error checking if entry is shared:", error);
+    return false;
+  }
+  
+  return data.title.endsWith(" (Shared)");
+}
+
+// New function to remove a shared entry from personal dashboard
+export async function removeSharedEntry(entryId: string): Promise<boolean> {
+  try {
+    const { error } = await supabase
+      .from("entries")
+      .delete()
+      .eq("id", entryId);
+      
+    if (error) {
+      console.error("Error removing shared entry:", error);
+      return false;
+    }
+    
+    return true;
+  } catch (error) {
+    console.error("Error in removeSharedEntry:", error);
+    return false;
+  }
 }
