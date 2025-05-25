@@ -9,11 +9,15 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { toast } from "@/components/ui/sonner";
 import { ArrowLeft, Lock } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
+import { AccessLogs } from "@/components/Entries/AccessLogs";
+import { useAuth } from "@/contexts/AuthContext";
+import { useEntryTracking } from "@/hooks/useEntryTracking";
 
 type Entry = Database["public"]["Tables"]["entries"]["Row"];
 
 const SharedEntry = () => {
   const { shareId } = useParams<{ shareId: string }>();
+  const { user } = useAuth();
   const navigate = useNavigate();
   
   const [loading, setLoading] = useState(true);
@@ -23,13 +27,15 @@ const SharedEntry = () => {
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [verifying, setVerifying] = useState(false);
 
+  // Use entry tracking hook
+  useEntryTracking(entry?.id || "");
+
   useEffect(() => {
     if (!shareId) return;
 
     const fetchEntry = async () => {
       setLoading(true);
 
-      // First, try to fetch the entry
       const { data, error } = await supabase
         .from("entries")
         .select("*")
@@ -45,7 +51,7 @@ const SharedEntry = () => {
 
       setEntry(data);
       setIsProtected(Boolean(data.password));
-      setIsUnlocked(!data.password); // If no password, it's already unlocked
+      setIsUnlocked(!data.password);
       setLoading(false);
     };
 
@@ -154,6 +160,13 @@ const SharedEntry = () => {
       <div 
         className="prose dark:prose-invert max-w-none"
         dangerouslySetInnerHTML={{ __html: entry.content || "<p><em>No content</em></p>" }}
+      />
+
+      {/* Access logs for public entries */}
+      <AccessLogs 
+        entryId={entry.id} 
+        isCreator={false} 
+        isPublic={true} 
       />
       
       <div className="mt-8 pt-4 border-t">

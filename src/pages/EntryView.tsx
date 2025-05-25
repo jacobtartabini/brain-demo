@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -13,6 +12,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Dialog } from "@/components/ui/dialog";
+import { AccessLogs } from "@/components/Entries/AccessLogs";
+import { SaveCountDisplay } from "@/components/Entries/SaveCountDisplay";
+import { useEntryTracking } from "@/hooks/useEntryTracking";
 
 type Entry = Database["public"]["Tables"]["entries"]["Row"] & {
   creator_email?: string;
@@ -39,6 +41,9 @@ const EntryView = () => {
   const [passwordInput, setPasswordInput] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isCreator, setIsCreator] = useState(false);
+
+  // Use entry tracking hook
+  useEntryTracking(id || "");
 
   useEffect(() => {
     if (!id || !user) return;
@@ -277,7 +282,7 @@ const EntryView = () => {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 mb-8">
+      <div className="flex items-center gap-2 mb-4">
         <Badge variant="outline">{entry.entry_type}</Badge>
         {entry.is_public ? (
           <Badge variant="secondary">Public</Badge>
@@ -285,6 +290,11 @@ const EntryView = () => {
           <Badge variant="outline">Private</Badge>
         )}
         {entry.password && <Badge variant="outline">Password Protected</Badge>}
+        <SaveCountDisplay 
+          saveCount={entry.save_count || 0} 
+          isCreator={isCreator} 
+          showInline 
+        />
       </div>
 
       <div className="text-sm text-muted-foreground mb-8 flex flex-wrap gap-x-4 gap-y-1">
@@ -296,6 +306,7 @@ const EntryView = () => {
           {' • '}
           {new Date(entry.updated_at).toLocaleTimeString()}
         </div>
+        <SaveCountDisplay saveCount={entry.save_count || 0} isCreator={isCreator} />
       </div>
 
       {isAuthenticated ? (
@@ -303,6 +314,13 @@ const EntryView = () => {
           <div 
             className="prose dark:prose-invert max-w-none mb-10"
             dangerouslySetInnerHTML={{ __html: entry.content || "<p><em>No content</em></p>" }}
+          />
+
+          {/* Access logs */}
+          <AccessLogs 
+            entryId={entry.id} 
+            isCreator={isCreator} 
+            isPublic={entry.is_public || false} 
           />
 
           {/* Related Entries Section */}

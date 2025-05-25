@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Star, Pin, MoreVertical, Share, Lock, Plus, Trash } from "lucide-react";
 import { toast } from "sonner";
 import { isSharedEntry, removeSharedEntry } from "@/services/sharedNotes.service";
+import { SaveCountDisplay } from "./SaveCountDisplay";
 
 type Entry = {
   id: string;
@@ -22,6 +23,7 @@ type Entry = {
   share_id: string;
   updated_at: string;
   is_shared_entry?: boolean;
+  save_count?: number;
 };
 
 type EntryCardProps = {
@@ -49,10 +51,8 @@ export const EntryCard: React.FC<EntryCardProps> = ({
   const entryDate = new Date(entry.updated_at).toLocaleDateString();
   const [isSharedEntryState, setIsSharedEntryState] = useState(false);
   
-  // Check if entry is a shared entry that was added to personal dashboard
   useEffect(() => {
     if (isOwner && !entry.is_shared_entry) {
-      // Only check entries where user is owner but it might be a shared entry
       const checkIfShared = async () => {
         const shared = await isSharedEntry(entry.id);
         setIsSharedEntryState(shared);
@@ -62,14 +62,11 @@ export const EntryCard: React.FC<EntryCardProps> = ({
     }
   }, [entry.id, isOwner, entry.is_shared_entry]);
   
-  // Check if native sharing is available
   const canShare = !!navigator.share;
 
-  // Handle share functionality
   const handleShare = async () => {
     const shareUrl = `${window.location.origin}/shared/${entry.share_id}`;
     
-    // Try using the native share API if available
     if (canShare) {
       try {
         await navigator.share({
@@ -78,18 +75,15 @@ export const EntryCard: React.FC<EntryCardProps> = ({
           url: shareUrl,
         });
       } catch (err) {
-        // Fallback to copy to clipboard if sharing is cancelled or fails
         navigator.clipboard.writeText(shareUrl);
         toast.success("Share link copied to clipboard");
       }
     } else {
-      // Fallback for browsers that don't support the share API
       navigator.clipboard.writeText(shareUrl);
       toast.success("Share link copied to clipboard");
     }
   };
   
-  // Handle removing a shared entry
   const handleRemoveShared = async () => {
     if (onRemove) {
       onRemove(entry.id);
@@ -104,7 +98,6 @@ export const EntryCard: React.FC<EntryCardProps> = ({
       const success = await removeSharedEntry(entry.id);
       if (success) {
         toast.success("Entry removed from your dashboard");
-        // Refresh the page to update the list
         window.location.reload();
       } else {
         toast.error("Failed to remove entry");
@@ -175,7 +168,6 @@ export const EntryCard: React.FC<EntryCardProps> = ({
               </>
             )}
             
-            {/* Show Remove button for shared entries */}
             {isOwner && isSharedEntryState && (
               <Button
                 variant="ghost"
@@ -213,6 +205,11 @@ export const EntryCard: React.FC<EntryCardProps> = ({
               Shared
             </Badge>
           )}
+          <SaveCountDisplay 
+            saveCount={entry.save_count || 0} 
+            isCreator={isOwner} 
+            showInline 
+          />
         </div>
         
         <div className="text-xs text-muted-foreground">
@@ -252,7 +249,6 @@ export const EntryCard: React.FC<EntryCardProps> = ({
           </Button>
         )}
         
-        {/* Add Remove button for shared entries */}
         {isOwner && isSharedEntryState && (
           <Button 
             variant="outline" 

@@ -79,7 +79,6 @@ const SharedNotes = () => {
 
     try {
       // Create a new entry for the current user based on the shared entry
-      // Now also copying the password if it exists
       const { error } = await supabase
         .from("entries")
         .insert({
@@ -89,11 +88,22 @@ const SharedNotes = () => {
           creator_id: user.id,
           is_public: false,
           is_favorite: false,
-          password: entry.password, // Copy the password if present
+          password: entry.password,
         })
         .select();
 
       if (error) throw error;
+
+      // Track the save for analytics
+      try {
+        await supabase.rpc('track_entry_save', {
+          p_entry_id: entry.id,
+          p_user_id: user.id
+        });
+      } catch (saveError) {
+        console.error("Error tracking save:", saveError);
+        // Don't fail the whole operation if save tracking fails
+      }
 
       toast.success("Added to your dashboard");
     } catch (error) {
@@ -103,12 +113,10 @@ const SharedNotes = () => {
   };
 
   const toggleFavorite = async (entry: Entry) => {
-    // This is a placeholder function for EntryCard compatibility
     return;
   };
 
   const togglePinned = async (entry: Entry) => {
-    // This is a placeholder function for EntryCard compatibility
     return;
   };
 

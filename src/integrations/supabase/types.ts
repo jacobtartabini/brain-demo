@@ -41,6 +41,7 @@ export type Database = {
           is_pinned: boolean | null
           is_public: boolean | null
           password: string | null
+          save_count: number
           share_id: string | null
           title: string
           updated_at: string
@@ -55,6 +56,7 @@ export type Database = {
           is_pinned?: boolean | null
           is_public?: boolean | null
           password?: string | null
+          save_count?: number
           share_id?: string | null
           title: string
           updated_at?: string
@@ -69,6 +71,7 @@ export type Database = {
           is_pinned?: boolean | null
           is_public?: boolean | null
           password?: string | null
+          save_count?: number
           share_id?: string | null
           title?: string
           updated_at?: string
@@ -79,6 +82,67 @@ export type Database = {
             columns: ["creator_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      entry_access_logs: {
+        Row: {
+          accessed_at: string
+          accessed_by: string | null
+          entry_id: string
+          id: string
+          user_display_name: string | null
+        }
+        Insert: {
+          accessed_at?: string
+          accessed_by?: string | null
+          entry_id: string
+          id?: string
+          user_display_name?: string | null
+        }
+        Update: {
+          accessed_at?: string
+          accessed_by?: string | null
+          entry_id?: string
+          id?: string
+          user_display_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entry_access_logs_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      entry_saves: {
+        Row: {
+          entry_id: string
+          id: string
+          saved_at: string
+          saved_by: string
+        }
+        Insert: {
+          entry_id: string
+          id?: string
+          saved_at?: string
+          saved_by: string
+        }
+        Update: {
+          entry_id?: string
+          id?: string
+          saved_at?: string
+          saved_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entry_saves_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "entries"
             referencedColumns: ["id"]
           },
         ]
@@ -247,6 +311,18 @@ export type Database = {
     Functions: {
       check_entry_password: {
         Args: { entry_id: string; provided_password: string }
+        Returns: boolean
+      }
+      log_entry_access: {
+        Args: {
+          p_entry_id: string
+          p_user_id?: string
+          p_user_display_name?: string
+        }
+        Returns: undefined
+      }
+      track_entry_save: {
+        Args: { p_entry_id: string; p_user_id: string }
         Returns: boolean
       }
     }
