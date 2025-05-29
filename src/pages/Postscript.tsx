@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { EntryList } from "@/components/Entries/EntryList";
 import { EmptyState } from "@/components/Entries/EmptyState";
-import { LoadingState } from "@/components/SharedNotes/LoadingState";
+import { SharedNotesLoadingState } from "@/components/SharedNotes/LoadingState";
 import { useEntryActions } from "@/hooks/useEntryActions";
 import { Database } from "@/integrations/supabase/types";
 
@@ -61,7 +61,7 @@ const Postscript = () => {
   };
 
   if (loading) {
-    return <LoadingState />;
+    return <SharedNotesLoadingState />;
   }
 
   return (
@@ -78,10 +78,7 @@ const Postscript = () => {
       </div>
 
       {entries.length === 0 ? (
-        <EmptyState 
-          title="No Postscript entries yet"
-          description="Check back later for new insights and thoughts."
-        />
+        <EmptyState />
       ) : (
         <EntryList
           entries={entries}
