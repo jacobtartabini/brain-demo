@@ -39,6 +39,7 @@ export type Database = {
           id: string
           is_favorite: boolean | null
           is_pinned: boolean | null
+          is_postscript: boolean
           is_public: boolean | null
           password: string | null
           save_count: number
@@ -54,6 +55,7 @@ export type Database = {
           id?: string
           is_favorite?: boolean | null
           is_pinned?: boolean | null
+          is_postscript?: boolean
           is_public?: boolean | null
           password?: string | null
           save_count?: number
@@ -69,6 +71,7 @@ export type Database = {
           id?: string
           is_favorite?: boolean | null
           is_pinned?: boolean | null
+          is_postscript?: boolean
           is_public?: boolean | null
           password?: string | null
           save_count?: number

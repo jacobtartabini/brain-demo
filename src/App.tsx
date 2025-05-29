@@ -23,6 +23,7 @@ import NotFound from "./pages/NotFound";
 import DashboardLayout from "./layouts/DashboardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import SharedNotes from "./pages/SharedNotes";
+import Postscript from "./pages/Postscript";
 
 function App() {
   return (
@@ -49,6 +50,13 @@ function App() {
               </ProtectedRoute>
             }>
               <Route index element={<SharedNotes />} />
+            </Route>
+            <Route path="/postscript" element={
+              <ProtectedRoute>
+                <DashboardLayout />
+              </ProtectedRoute>
+            }>
+              <Route index element={<Postscript />} />
             </Route>
             <Route path="/shared/:shareId" element={<SharedEntry />} />
             <Route path="/share-target" element={<ShareTarget />} />

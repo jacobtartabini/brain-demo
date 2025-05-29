@@ -23,6 +23,7 @@ type Entry = {
   share_id: string;
   updated_at: string;
   is_shared_entry?: boolean;
+  is_postscript?: boolean;
   save_count?: number;
 };
 
@@ -203,6 +204,11 @@ export const EntryCard: React.FC<EntryCardProps> = ({
           {isSharedEntryState && (
             <Badge variant="outline" className="text-xs bg-blue-100 text-blue-800 border-blue-300">
               Shared
+            </Badge>
+          )}
+          {entry.is_postscript && (
+            <Badge variant="outline" className="text-xs bg-purple-100 text-purple-800 border-purple-300">
+              Postscript
             </Badge>
           )}
           <SaveCountDisplay 
