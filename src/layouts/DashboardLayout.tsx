@@ -1,7 +1,6 @@
-
 import { useState, useEffect } from "react";
 import { Outlet, useLocation, Link, useNavigate } from "react-router-dom";
-import { LogOut, Plus, Sun, Moon, BookMarked } from "lucide-react";
+import { LogOut, Plus, Sun, Moon, BookMarked, FileText } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
@@ -133,8 +132,11 @@ const DashboardLayout = () => {
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link to="/postscript" className="flex items-center gap-2">
-                      <span>Postscript</span>
-                      <span className="text-xs text-muted-foreground ml-1">by Jacob</span>
+                      <FileText className="h-4 w-4 mr-2" />
+                      <div className="flex items-center gap-1">
+                        <span>Postscript</span>
+                        <span className="text-xs text-muted-foreground">by Jacob</span>
+                      </div>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
