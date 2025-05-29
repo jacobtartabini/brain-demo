@@ -129,6 +129,15 @@ const DashboardLayout = () => {
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <Link to="/postscript" className="flex items-center gap-2">
+                      <span>Postscript</span>
+                      <span className="text-xs text-muted-foreground ml-1">by Jacob</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarHeader>
             
