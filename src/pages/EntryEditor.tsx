@@ -28,6 +28,9 @@ const EntryEditor = () => {
   const navigate = useNavigate();
   const location = useLocation();
   
+  // Check if current user is admin (Jacob)
+  const isAdmin = user?.email === "jacobtart8@gmail.com";
+  
   const [loading, setLoading] = useState(!isNewEntry);
   const [saving, setSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
@@ -180,7 +183,7 @@ const EntryEditor = () => {
     try {
       if (isNewEntry) {
         // Ensure creator_id is set properly before insert
-        const entryToInsert: EntryInsert & { is_pinned?: boolean } = {
+        const entryToInsert: EntryInsert & { is_pinned?: boolean; is_postscript?: boolean } = {
           ...entry,
           creator_id: user.id,
         };
@@ -211,6 +214,7 @@ const EntryEditor = () => {
             is_public: entry.is_public,
             is_favorite: entry.is_favorite,
             is_pinned: entry.is_pinned,
+            is_postscript: entry.is_postscript,
             password: entry.password,
             updated_at: new Date().toISOString(),
           })
@@ -511,6 +515,22 @@ const EntryEditor = () => {
                     Pin to Dashboard
                   </Label>
                 </div>
+
+                {isAdmin && (
+                  <div className="flex items-center space-x-2">
+                    <Checkbox 
+                      id="postscript" 
+                      checked={entry.is_postscript || false}
+                      onCheckedChange={(checked) => 
+                        handleFieldChange("is_postscript", checked === true)
+                      }
+                    />
+                    <Label htmlFor="postscript" className="flex items-center">
+                      <Lightbulb className="h-4 w-4 mr-2" />
+                      Add to Postscript
+                    </Label>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
