@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/components/ui/sonner";
-import { Save, ArrowLeft, Trash2, Upload, Pin, Star, Lock, CheckCircle } from "lucide-react";
+import { Save, ArrowLeft, Trash2, Upload, Pin, Star, Lock, CheckCircle, Lightbulb } from "lucide-react";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { Database } from "@/integrations/supabase/types";
 import { Constants } from "@/integrations/supabase/types";
