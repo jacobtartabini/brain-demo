@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,6 +15,8 @@ import { RichTextEditor } from "@/components/RichTextEditor";
 import { Database } from "@/integrations/supabase/types";
 import { Constants } from "@/integrations/supabase/types";
 import { Badge } from "@/components/ui/badge";
+import { useSecureAdmin } from "@/hooks/useSecureAdmin";
+import { sanitizeHtml, sanitizeInput, validateTitle, validatePassword } from "@/utils/sanitization";
 
 type EntryType = Database["public"]["Enums"]["entry_type"];
 type Entry = Database["public"]["Tables"]["entries"]["Row"];
@@ -28,8 +29,8 @@ const EntryEditor = () => {
   const navigate = useNavigate();
   const location = useLocation();
   
-  // Check if current user is admin (Jacob)
-  const isAdmin = user?.email === "jacobtart8@gmail.com";
+  // Use secure admin check
+  const { isAdmin, loading: adminLoading } = useSecureAdmin();
   
   const [loading, setLoading] = useState(!isNewEntry);
   const [saving, setSaving] = useState(false);
@@ -131,11 +132,14 @@ const EntryEditor = () => {
     try {
       setAutoSaving(true);
       
+      // Sanitize content before saving
+      const sanitizedContent = sanitizeHtml(entry.content || '');
+      
       const { error } = await supabase
         .from("entries")
         .update({
-          title: entry.title,
-          content: entry.content,
+          title: sanitizeInput(entry.title),
+          content: sanitizedContent,
           entry_type: entry.entry_type,
           is_public: entry.is_public,
           is_favorite: entry.is_favorite,
@@ -168,8 +172,17 @@ const EntryEditor = () => {
       return;
     }
     
-    if (!entry.title?.trim()) {
-      toast.error("Please enter a title");
+    // Validate title
+    const titleValidation = validateTitle(entry.title || '');
+    if (!titleValidation.isValid) {
+      toast.error(titleValidation.error);
+      return;
+    }
+
+    // Validate password if provided
+    const passwordValidation = validatePassword(entry.password || '');
+    if (!passwordValidation.isValid) {
+      toast.error(passwordValidation.error);
       return;
     }
 
@@ -181,10 +194,18 @@ const EntryEditor = () => {
     setSaving(true);
 
     try {
+      // Sanitize inputs
+      const sanitizedTitle = sanitizeInput(entry.title);
+      const sanitizedContent = sanitizeHtml(entry.content || '');
+      const sanitizedPassword = entry.password ? sanitizeInput(entry.password) : null;
+
       if (isNewEntry) {
         // Ensure creator_id is set properly before insert
         const entryToInsert: EntryInsert & { is_pinned?: boolean; is_postscript?: boolean } = {
           ...entry,
+          title: sanitizedTitle,
+          content: sanitizedContent,
+          password: sanitizedPassword,
           creator_id: user.id,
         };
 
@@ -208,14 +229,14 @@ const EntryEditor = () => {
         const { error } = await supabase
           .from("entries")
           .update({
-            title: entry.title,
-            content: entry.content,
+            title: sanitizedTitle,
+            content: sanitizedContent,
             entry_type: entry.entry_type,
             is_public: entry.is_public,
             is_favorite: entry.is_favorite,
             is_pinned: entry.is_pinned,
             is_postscript: entry.is_postscript,
-            password: entry.password,
+            password: sanitizedPassword,
             updated_at: new Date().toISOString(),
           })
           .eq("id", id);
@@ -335,17 +356,27 @@ const EntryEditor = () => {
 
   // Handle content changes and mark for autosave
   const handleContentChange = (newContent: string) => {
-    setEntry(prev => ({ ...prev, content: newContent }));
+    // Sanitize content in real-time
+    const sanitizedContent = sanitizeHtml(newContent);
+    setEntry(prev => ({ ...prev, content: sanitizedContent }));
     contentChangedRef.current = true;
   };
 
   // Handle field changes and mark for autosave
   const handleFieldChange = (field: string, value: any) => {
+    // Sanitize text inputs
+    if (field === 'title' && typeof value === 'string') {
+      value = sanitizeInput(value);
+    }
+    if (field === 'password' && typeof value === 'string') {
+      value = sanitizeInput(value);
+    }
+    
     setEntry(prev => ({ ...prev, [field]: value }));
     contentChangedRef.current = true;
   };
 
-  if (loading) {
+  if (loading || adminLoading) {
     return (
       <div>
         <div className="flex items-center mb-6">
@@ -413,6 +444,7 @@ const EntryEditor = () => {
             onChange={(e) => handleFieldChange("title", e.target.value)}
             placeholder="Enter a title"
             className="max-w-2xl mt-1"
+            maxLength={200}
           />
         </div>
 
@@ -550,6 +582,7 @@ const EntryEditor = () => {
                   onChange={(e) => handleFieldChange("password", e.target.value)}
                   placeholder="Leave blank for no password"
                   className="max-w-full"
+                  maxLength={50}
                 />
                 <p className="text-sm text-muted-foreground">
                   Add a password to protect this entry when shared. When protected:

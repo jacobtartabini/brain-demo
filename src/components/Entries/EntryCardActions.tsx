@@ -1,11 +1,12 @@
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Star, Pin, MoreVertical, Plus, Trash, Lightbulb } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useSecureAdmin } from "@/hooks/useSecureAdmin";
 
 type Entry = {
   id: string;
@@ -39,16 +40,7 @@ export const EntryCardActions: React.FC<EntryCardActionsProps> = ({
   onRemove,
   handleRemoveShared
 }) => {
-  const [isAdmin, setIsAdmin] = useState(false);
-  
-  useEffect(() => {
-    const checkAdminStatus = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      setIsAdmin(user?.email === "jacobtart8@gmail.com");
-    };
-    
-    checkAdminStatus();
-  }, []);
+  const { isAdmin } = useSecureAdmin();
 
   const togglePostscript = async () => {
     try {

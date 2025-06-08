@@ -1,14 +1,16 @@
 import { useState, useEffect } from "react";
 import { Outlet, useLocation, Link, useNavigate } from "react-router-dom";
-import { LogOut, Plus, Sun, Moon, BookMarked, Lightbulb } from "lucide-react";
+import { LogOut, Plus, Sun, Moon } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { SearchBar } from "@/components/SearchBar";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
 import { CategoryList } from "@/components/Categories/CategoryList";
 import { FirstTimeOnboarding } from "@/components/Onboarding/FirstTimeOnboarding";
+import { useSecureAdmin } from "@/hooks/useSecureAdmin";
 import {
   SidebarProvider,
   Sidebar,
@@ -24,6 +26,7 @@ import {
 const DashboardLayout = () => {
   const { signOut, user } = useAuth();
   const { theme, setTheme } = useTheme();
+  const { isAdmin } = useSecureAdmin();
   const [showOnboarding, setShowOnboarding] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -114,32 +117,27 @@ const DashboardLayout = () => {
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link to="/dashboard/entry/new" className="flex items-center gap-2">
-                      <Plus className="h-4 w-4 mr-2" />
+                      <Plus className="h-4 w-4" />
                       <span>New</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-                
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link to="/shared-notes" className="flex items-center gap-2">
-                      <BookMarked className="h-4 w-4 mr-2" />
                       <span>Shared</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <Link to="/postscript" className="flex items-center gap-2">
-                      <Lightbulb className="h-4 w-4 mr-2" />
-                      <div className="flex items-center gap-1">
+                {isAdmin && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild>
+                      <Link to="/postscript" className="flex items-center gap-2">
                         <span>Postscript</span>
-                        <span className="text-xs text-muted-foreground">by Jacob</span>
-                      </div>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
               </SidebarMenu>
             </SidebarHeader>
             
