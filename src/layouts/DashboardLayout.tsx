@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Outlet, useLocation, Link, useNavigate } from "react-router-dom";
-import { LogOut, Plus, Sun, Moon, Lightbulb, Users } from "lucide-react";
+import { LogOut, Plus, Sun, Moon, Lightbulb, Users, Brain } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
@@ -108,7 +108,10 @@ const DashboardLayout = () => {
           <Sidebar>
             <SidebarHeader>
               <div className="flex items-center mb-6">
-                <Link to="/dashboard" className="text-2xl font-bold flex-1">Brain</Link>
+                <Link to="/dashboard" className="text-2xl font-bold flex-1 flex items-center gap-2">
+                  Brain
+                  <Brain className="h-7 w-7 text-primary" aria-label="Brain logo" />
+                </Link>
               </div>
               <div className="mb-4">
                 <SearchBar />
