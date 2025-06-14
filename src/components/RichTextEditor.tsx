@@ -7,10 +7,7 @@ import {
   Bold, Italic, List, ListOrdered, Heading1, Heading2, 
   Code, Quote, Undo, Redo, Link as LinkIcon, Image as ImageIcon 
 } from 'lucide-react';
-import { FileUploadButton } from "./RichTextEditor/FileUploadButton";
 import React, { useRef } from "react";
-import { toast } from "@/components/ui/sonner";
-import { supabase } from "@/integrations/supabase/client";
 
 interface RichTextEditorProps {
   content: string;
@@ -50,60 +47,6 @@ export const RichTextEditor = ({
     },
   });
 
-  // Drag and drop handler
-  const editorRef = useRef<HTMLDivElement | null>(null);
-
-  const onDrop = async (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const files = Array.from(e.dataTransfer.files);
-    for (const file of files) {
-      await handleFileUpload(file);
-    }
-  };
-
-  const handleFileUpload = async (file: File) => {
-    if (!userId || !entryId) {
-      toast.error("Please save your entry before uploading files.");
-      return;
-    }
-    try {
-      const filePath = `${userId}/${entryId}/${file.name}`;
-      // @ts-ignore
-      const { error: uploadError } = await supabase.storage
-        .from("entry_attachments")
-        .upload(filePath, file, { upsert: true });
-
-      if (uploadError) throw uploadError;
-
-      // @ts-ignore
-      const { error: dbError } = await supabase.from("files").insert({
-        entry_id: entryId,
-        storage_path: filePath,
-        filename: file.name,
-        mimetype: file.type,
-        size: file.size,
-      });
-      if (dbError) throw dbError;
-      toast.success("File uploaded!");
-
-      const fileUrl = supabase.storage.from("entry_attachments").getPublicUrl(filePath).data.publicUrl;
-      const fileExtension = file.name.split('.').pop()?.toLowerCase();
-      let tag = "";
-      if (fileExtension && ["png", "jpg", "jpeg", "gif", "webp"].includes(fileExtension)) {
-        tag = `<img src="${fileUrl}" alt="${file.name}" />`;
-      } else {
-        tag = `<a href="${fileUrl}" target="_blank">${file.name}</a>`;
-      }
-      // Insert at current cursor position
-      if (editor) {
-        editor.chain().focus().insertContent(tag).run();
-      }
-    } catch (error: any) {
-      toast.error("Error uploading file");
-      console.error("File upload error:", error);
-    }
-  };
-
   if (!editor) {
     return null;
   }
@@ -133,9 +76,6 @@ export const RichTextEditor = ({
 
   return (
     <div
-      ref={editorRef}
-      onDrop={onDrop}
-      onDragOver={e => e.preventDefault()}
       className={`flex flex-col border rounded-md overflow-hidden ${className}`}
     >
       <div className="flex flex-wrap gap-1 p-2 border-b bg-muted/20 items-center">
@@ -228,14 +168,6 @@ export const RichTextEditor = ({
         >
           <ImageIcon className="h-4 w-4" />
         </Button>
-        {/* File/image upload button */}
-        <FileUploadButton
-          entryId={entryId}
-          userId={userId}
-          onFileInsert={tag => editor.chain().focus().insertContent(tag).run()}
-          disabled={false}
-        />
-        {/* Undo/Redo */}
         <div className="ml-auto flex gap-1">
           <Button
             variant="ghost"

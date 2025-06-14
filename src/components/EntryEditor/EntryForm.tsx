@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
 import { sanitizeHtml } from "@/utils/sanitization";
 import { Database } from "@/integrations/supabase/types";
+import { AttachmentsSection } from "../Attachments/AttachmentsSection";
 
 type EntryType = Database["public"]["Enums"]["entry_type"];
 type EntryInsert = Database["public"]["Tables"]["entries"]["Insert"];
@@ -92,7 +93,14 @@ export const EntryForm: React.FC<EntryFormProps> = ({
           />
         </div>
       </div>
-      {/* Removed old file upload widget; upload now handled in editor */}
+
+      {/* New Attachments Section */}
+      <AttachmentsSection 
+        entryId={entry.id}
+        userId={userId}
+        editable={!isNewEntry && !!entry.id}
+      />
+
     </div>
   );
 };

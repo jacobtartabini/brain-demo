@@ -15,6 +15,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { AccessLogs } from "@/components/Entries/AccessLogs";
 import { SaveCountDisplay } from "@/components/Entries/SaveCountDisplay";
 import { useEntryTracking } from "@/hooks/useEntryTracking";
+import { AttachmentsSection } from "@/components/Attachments/AttachmentsSection";
 
 type Entry = Database["public"]["Tables"]["entries"]["Row"] & {
   creator_email?: string;
@@ -314,6 +315,13 @@ const EntryView = () => {
           <div 
             className="entry-content mb-10"
             dangerouslySetInnerHTML={{ __html: entry.content || "<p><em>No content</em></p>" }}
+          />
+
+          {/* New Attachments Section (read-only) */}
+          <AttachmentsSection 
+            entryId={entry.id} 
+            userId={user?.id}
+            editable={false}
           />
 
           {/* Access logs */}
