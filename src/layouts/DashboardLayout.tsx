@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Outlet, useLocation, Link, useNavigate } from "react-router-dom";
-import { LogOut, Plus, Sun, Moon, Lightbulb } from "lucide-react";
+import { LogOut, Plus, Sun, Moon, Lightbulb, Share2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
@@ -126,6 +126,7 @@ const DashboardLayout = () => {
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link to="/shared-notes" className="flex items-center gap-2">
+                      <Share2 className="h-4 w-4" />
                       <span>Shared</span>
                     </Link>
                   </SidebarMenuButton>
