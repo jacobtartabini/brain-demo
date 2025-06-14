@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Outlet, useLocation, Link, useNavigate } from "react-router-dom";
 import { LogOut, Plus, Sun, Moon } from "lucide-react";
@@ -29,6 +28,9 @@ const DashboardLayout = () => {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Only allow postscript creation for this email
+  const canCreatePostscript = user?.email === "jacobtart8@gmail.com";
 
   // Check if user needs onboarding
   useEffect(() => {
@@ -128,6 +130,7 @@ const DashboardLayout = () => {
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+                {/* Always visible Postscript link */}
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link to="/postscript" className="flex items-center gap-2">
@@ -143,6 +146,7 @@ const DashboardLayout = () => {
               <div className="space-y-4">
                 <div className="flex items-center justify-between px-2">
                   <h3 className="text-sm font-medium">Categories</h3>
+                  {/* No Postscript new entry button here (reserve to entry page) */}
                 </div>
                 <CategoryList />
               </div>
@@ -170,6 +174,16 @@ const DashboardLayout = () => {
             <div className="flex items-center px-4 py-2 h-16 border-b">
               <SidebarTrigger />
               <div className="ml-4 text-xl font-bold">Brain</div>
+              {/* Only show Postscript "New" for allowed user, if on Postscript page */}
+              {location.pathname.startsWith("/postscript") && canCreatePostscript && (
+                <Button
+                  className="ml-auto"
+                  onClick={() => navigate("/dashboard/entry/new", { state: { is_postscript: true } })}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  New Postscript
+                </Button>
+              )}
             </div>
             <main className="p-4 lg:p-6">
               <Outlet />

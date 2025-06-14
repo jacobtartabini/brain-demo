@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,6 +6,8 @@ import { EmptyState } from "@/components/Entries/EmptyState";
 import { SharedNotesLoadingState } from "@/components/SharedNotes/LoadingState";
 import { useEntryActions } from "@/hooks/useEntryActions";
 import { Database } from "@/integrations/supabase/types";
+import { Button } from "@/components/Button";
+import { Plus } from "@/components/icons";
 
 type Entry = Database["public"]["Tables"]["entries"]["Row"] & {
   creator_email?: string;
@@ -15,6 +16,8 @@ type Entry = Database["public"]["Tables"]["entries"]["Row"] & {
 
 const Postscript = () => {
   const { user } = useAuth();
+  const canCreate = user?.email === "jacobtart8@gmail.com";
+
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(true);
   
@@ -69,12 +72,32 @@ const Postscript = () => {
       <div className="flex items-baseline gap-3 mb-6">
         <h1 className="text-3xl font-bold">Postscript</h1>
         <span className="text-lg text-muted-foreground">by Jacob</span>
+        {canCreate && (
+          <Button
+            size="sm"
+            className="ml-4"
+            onClick={() =>
+              window.location.pathname !== "/dashboard/entry/new"
+                ? window.location.assign("/dashboard/entry/new?is_postscript=true")
+                : undefined
+            }
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            New Postscript
+          </Button>
+        )}
       </div>
       
       <div className="mb-6">
         <p className="text-muted-foreground">
           Curated thoughts and insights shared with the community.
         </p>
+        {!canCreate && (
+          <div className="text-destructive text-sm mt-2 flex items-center gap-2">
+            {/* Optionally, you can put a lock icon here */}
+            Only the author can create new Postscript entries.
+          </div>
+        )}
       </div>
 
       {entries.length === 0 ? (

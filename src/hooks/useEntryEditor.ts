@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -78,7 +77,13 @@ export const useEntryEditor = () => {
       toast.error("You must be logged in to save entries");
       return;
     }
-    
+
+    // Restrict Postscript entry creation to jacobtart8@gmail.com only
+    if (entry.is_postscript && user.email !== "jacobtart8@gmail.com") {
+      toast.error("Only Jacob is allowed to create Postscript entries.");
+      return;
+    }
+
     const titleValidation = validateTitle(entry.title || '');
     if (!titleValidation.isValid) {
       toast.error(titleValidation.error);
