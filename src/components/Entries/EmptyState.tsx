@@ -16,9 +16,11 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ hideButton }) => {
           <div className="text-4xl">💡</div>
         </div>
         <h3 className="text-lg font-medium mb-2">Your Brain is empty right now</h3>
-        <p className="text-muted-foreground mb-6">
-          Start adding your first idea or knowledge entry
-        </p>
+        {!hideButton && (
+          <p className="text-muted-foreground mb-6">
+            Start adding your first idea or knowledge entry
+          </p>
+        )}
       </div>
       {!hideButton && (
         <Link to="/dashboard/new-entry">
