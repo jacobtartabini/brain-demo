@@ -9,12 +9,14 @@ interface AttachmentsSectionProps {
   entryId?: string;
   userId?: string;
   editable?: boolean;
+  isCreator?: boolean;
 }
 
 export const AttachmentsSection: React.FC<AttachmentsSectionProps> = ({
   entryId,
   userId,
   editable = false,
+  isCreator = false,
 }) => {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,6 +88,7 @@ export const AttachmentsSection: React.FC<AttachmentsSectionProps> = ({
               key={att.id}
               attachment={att}
               onDelete={handleDelete}
+              isCreator={isCreator}
             />
           ))}
         </div>

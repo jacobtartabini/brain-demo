@@ -16,11 +16,13 @@ export interface Attachment {
 interface AttachmentCardProps {
   attachment: Attachment;
   onDelete: (id: string) => void;
+  isCreator?: boolean;
 }
 
 export const AttachmentCard: React.FC<AttachmentCardProps> = ({
   attachment,
   onDelete,
+  isCreator = false,
 }) => {
   const fileUrl = supabase.storage.from("entry_attachments").getPublicUrl(attachment.storage_path).data.publicUrl;
 
@@ -59,14 +61,16 @@ export const AttachmentCard: React.FC<AttachmentCardProps> = ({
             <Download className="h-4 w-4" />
           </a>
         </Button>
-        <Button
-          size="icon"
-          variant="destructive"
-          title="Delete"
-          onClick={() => onDelete(attachment.id)}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        {isCreator && (
+          <Button
+            size="icon"
+            variant="destructive"
+            title="Delete"
+            onClick={() => onDelete(attachment.id)}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        )}
       </div>
     </div>
   );
