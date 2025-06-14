@@ -92,12 +92,6 @@ const Postscript = () => {
         <p className="text-muted-foreground">
           Curated thoughts and insights shared with the community.
         </p>
-        {!canCreate && (
-          <div className="text-destructive text-sm mt-2 flex items-center gap-2">
-            {/* Optionally, you can put a lock icon here */}
-            Only the author can create new Postscript entries.
-          </div>
-        )}
       </div>
 
       {entries.length === 0 ? (
