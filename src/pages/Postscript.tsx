@@ -6,8 +6,8 @@ import { EmptyState } from "@/components/Entries/EmptyState";
 import { SharedNotesLoadingState } from "@/components/SharedNotes/LoadingState";
 import { useEntryActions } from "@/hooks/useEntryActions";
 import { Database } from "@/integrations/supabase/types";
-import { Button } from "@/components/Button";
-import { Plus } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
 
 type Entry = Database["public"]["Tables"]["entries"]["Row"] & {
   creator_email?: string;
