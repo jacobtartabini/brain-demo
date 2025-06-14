@@ -129,15 +129,14 @@ const DashboardLayout = () => {
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-                {isAdmin && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild>
-                      <Link to="/postscript" className="flex items-center gap-2">
-                        <span>Postscript</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )}
+                {/* Always visible Postscript link */}
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <Link to="/postscript" className="flex items-center gap-2">
+                      <span>Postscript</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarHeader>
             
