@@ -110,7 +110,7 @@ const DashboardLayout = () => {
               <div className="flex items-center mb-6">
                 <Link to="/dashboard" className="text-2xl font-bold flex-1 flex items-center gap-2">
                   Brain
-                  <Brain className="h-7 w-7 text-primary" aria-label="Brain logo" />
+                  <span className="text-2xl" role="img" aria-label="Brain logo">🧠</span>
                 </Link>
               </div>
               <div className="mb-4">
