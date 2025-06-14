@@ -4,7 +4,11 @@ import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export const EmptyState = () => {
+interface EmptyStateProps {
+  hideButton?: boolean;
+}
+
+export const EmptyState: React.FC<EmptyStateProps> = ({ hideButton }) => {
   return (
     <div className="text-center py-12">
       <div className="mb-6">
@@ -16,12 +20,14 @@ export const EmptyState = () => {
           Start adding your first idea or knowledge entry
         </p>
       </div>
-      <Link to="/dashboard/new-entry">
-        <Button size="lg">
-          <Plus className="mr-2 h-4 w-4" />
-          Create First Entry
-        </Button>
-      </Link>
+      {!hideButton && (
+        <Link to="/dashboard/new-entry">
+          <Button size="lg">
+            <Plus className="mr-2 h-4 w-4" />
+            Create First Entry
+          </Button>
+        </Link>
+      )}
     </div>
   );
 };
