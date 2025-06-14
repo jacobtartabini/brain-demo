@@ -1,4 +1,3 @@
-
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
@@ -11,6 +10,7 @@ import {
 import { FileUploadButton } from "./RichTextEditor/FileUploadButton";
 import React, { useRef } from "react";
 import { toast } from "@/components/ui/sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 interface RichTextEditorProps {
   content: string;
