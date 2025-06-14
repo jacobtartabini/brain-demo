@@ -1,3 +1,4 @@
+
 import React, { useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,6 +45,9 @@ export const EntryForm: React.FC<EntryFormProps> = ({
     onFieldChange(field, value);
     markContentChanged();
   };
+
+  // Ensure that isCreator is calculated and passed to AttachmentsSection
+  const isCreator = !!userId && userId === entry.creator_id;
 
   return (
     <div className="space-y-6">
@@ -99,8 +103,10 @@ export const EntryForm: React.FC<EntryFormProps> = ({
         entryId={entry.id}
         userId={userId}
         editable={!isNewEntry && !!entry.id}
+        isCreator={isCreator}
       />
 
     </div>
   );
 };
+
