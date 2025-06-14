@@ -312,7 +312,7 @@ const EntryView = () => {
       {isAuthenticated ? (
         <>
           <div 
-            className="prose dark:prose-invert max-w-none mb-10"
+            className="entry-content mb-10"
             dangerouslySetInnerHTML={{ __html: entry.content || "<p><em>No content</em></p>" }}
           />
 

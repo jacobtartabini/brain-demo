@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -158,7 +157,7 @@ const SharedEntry = () => {
       </div>
 
       <div 
-        className="prose dark:prose-invert max-w-none"
+        className="entry-content"
         dangerouslySetInnerHTML={{ __html: entry.content || "<p><em>No content</em></p>" }}
       />
 
