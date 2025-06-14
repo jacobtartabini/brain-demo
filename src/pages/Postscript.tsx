@@ -95,7 +95,7 @@ const Postscript = () => {
       </div>
 
       {entries.length === 0 ? (
-        <EmptyState hideButton />
+        <EmptyState hideButton customTitle="Postscript is empty right now" />
       ) : (
         <EntryList
           entries={entries}
