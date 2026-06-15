@@ -1,4 +1,3 @@
-
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -6,7 +5,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
 
-  // Show a loading skeleton while checking auth status
   if (loading) {
     return (
       <div className="h-screen p-8 space-y-6">
@@ -27,12 +25,11 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  // If not authenticated, redirect to login
+  // Demo mode: user is always available; redirect only as a fallback
   if (!user) {
-    return <Navigate to="/auth" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
-  // If authenticated, render the protected content
   return <>{children}</>;
 };
 

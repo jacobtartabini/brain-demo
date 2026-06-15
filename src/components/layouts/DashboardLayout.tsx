@@ -29,8 +29,7 @@ const DashboardLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Only allow postscript creation for this email
-  const canCreatePostscript = user?.email === "jacobtart8@gmail.com";
+  const canCreatePostscript = true;
 
   // Check if user needs onboarding
   useEffect(() => {

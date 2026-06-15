@@ -66,6 +66,7 @@ const Dashboard = () => {
       let query = supabase
         .from("entries")
         .select("*")
+        .eq("creator_id", user.id)
         .order("updated_at", { ascending: false });
       
       // Apply category filter if it's not "all"

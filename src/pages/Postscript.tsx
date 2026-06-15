@@ -16,7 +16,7 @@ type Entry = Database["public"]["Tables"]["entries"]["Row"] & {
 
 const Postscript = () => {
   const { user } = useAuth();
-  const canCreate = user?.email === "jacobtart8@gmail.com";
+  const canCreate = true;
 
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,7 +71,7 @@ const Postscript = () => {
     <div className="container mx-auto px-4 py-6">
       <div className="flex items-baseline gap-3 mb-6">
         <h1 className="text-3xl font-bold">Postscript</h1>
-        <span className="text-lg text-muted-foreground">by Jacob</span>
+        <span className="text-lg text-muted-foreground">by Jacob Tartabini</span>
         {canCreate && (
           <Button
             size="sm"

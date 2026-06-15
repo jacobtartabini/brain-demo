@@ -1,9 +1,10 @@
 
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
-
+import type { User } from "@supabase/supabase-js";
+import { getDisplayName } from "@/contexts/AuthContext";
 type WelcomeSectionProps = {
-  user: any;
+  user: User | null;
   stats: {
     total: number;
     favorites: number;
@@ -24,7 +25,7 @@ export const WelcomeSection = ({ user, stats }: WelcomeSectionProps) => {
                 : new Date().getHours() < 18
                 ? "Good afternoon"
                 : "Good evening"}
-              , {user?.email?.split('@')[0]}!
+              , {getDisplayName(user)}!
             </h2>
             <p className="text-muted-foreground">
               {new Date().toLocaleDateString(undefined, { 

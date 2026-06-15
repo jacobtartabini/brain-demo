@@ -32,7 +32,7 @@ const ShareTarget = () => {
     ].filter(Boolean).join("\n\n");
 
     // Redirect to new entry page with the shared content
-    navigate("/dashboard/new-entry", {
+    navigate("/dashboard/entry/new", {
       state: {
         initialTitle: sharedTitle,
         initialContent,

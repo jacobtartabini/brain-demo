@@ -1,16 +1,17 @@
 import { useState, useEffect } from "react";
-import { Outlet, useLocation, Link, useNavigate } from "react-router-dom";
-import { LogOut, Plus, Sun, Moon, Lightbulb, Users, Brain } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { Outlet, Link } from "react-router-dom";
+import { Plus, Sun, Moon, Lightbulb, Users, RotateCcw } from "lucide-react";
+import { useAuth, getDisplayName } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { SearchBar } from "@/components/SearchBar";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "@/components/ui/sonner";
 import { CategoryList } from "@/components/Categories/CategoryList";
 import { FirstTimeOnboarding } from "@/components/Onboarding/FirstTimeOnboarding";
 import { useSecureAdmin } from "@/hooks/useSecureAdmin";
+import { resetDemoData } from "@/demo/store";
+import { DEMO_USER_ID } from "@/demo/constants";
+import { toast } from "@/components/ui/sonner";
 import {
   SidebarProvider,
   Sidebar,
@@ -24,12 +25,10 @@ import {
 } from "@/components/ui/sidebar";
 
 const DashboardLayout = () => {
-  const { signOut, user } = useAuth();
+  const { user } = useAuth();
   const { theme, setTheme } = useTheme();
   const { isAdmin } = useSecureAdmin();
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const location = useLocation();
-  const navigate = useNavigate();
 
   // Check if user needs onboarding
   useEffect(() => {
@@ -68,6 +67,13 @@ const DashboardLayout = () => {
       checkOnboardingStatus();
     }
   }, [user]);
+
+  const handleResetDemo = () => {
+    resetDemoData();
+    localStorage.removeItem(`onboarding-completed-${DEMO_USER_ID}`);
+    toast.success("Demo data reset to defaults");
+    window.location.href = "/dashboard";
+  };
 
   const toggleTheme = () => {
     setTheme(theme === "light" ? "dark" : "light");
@@ -157,15 +163,24 @@ const DashboardLayout = () => {
 
             <SidebarFooter>
               <div className="space-y-2">
-                <div className="flex items-center gap-2 p-2">
-                  <div className="flex-1 text-sm truncate">
-                    {user?.email}
+                <div className="px-2 py-1">
+                  <div className="text-sm font-medium truncate">
+                    {getDisplayName(user)}
                   </div>
+                  <div className="text-xs text-muted-foreground">Demo account</div>
+                </div>
+                <div className="flex items-center gap-1 p-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 gap-2"
+                    onClick={handleResetDemo}
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    Reset demo
+                  </Button>
                   <Button variant="ghost" size="icon" onClick={toggleTheme}>
                     {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={signOut}>
-                    <LogOut className="h-5 w-5" />
                   </Button>
                 </div>
               </div>

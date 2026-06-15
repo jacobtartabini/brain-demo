@@ -12,7 +12,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { ServiceWorkerManager } from "./ServiceWorkerManager";
 
 import Index from "./pages/Index";
-import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import EntryView from "./pages/EntryView";
 import EntryEditor from "./pages/EntryEditor";
@@ -33,7 +32,7 @@ function App() {
           <ServiceWorkerManager />
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/auth" element={<Auth />} />
+            <Route path="/auth" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={
               <ProtectedRoute>
                 <DashboardLayout />
